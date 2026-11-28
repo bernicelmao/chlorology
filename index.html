@@ -108,7 +108,26 @@ p{margin:0 0 14px}
   padding-top: calc(64px + env(safe-area-inset-top, 0px));
 }
 #product h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); }
-#product .lead { font-size: 1rem; }
+#product .lead {
+  max-width: 36ch;
+  font-size: 1rem;
+}
+@media (min-width: 960px) {
+  .product-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 50%) minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    padding-bottom: calc(64px + env(safe-area-inset-top, 0px));
+  }
+  .product-overview .cad-stage {
+    grid-column: 2;
+    margin: 0;
+  }
+  .product-overview model-viewer {
+    height: clamp(320px, 70svh, 720px);
+  }
+}
 .hero-logo {
   display: block;
   width: min(550px, 72vw);
