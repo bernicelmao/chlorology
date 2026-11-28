@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chlorology</title>
-<link rel="icon" type="image/png" href="./favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -276,6 +275,27 @@ footer a:hover {
   flex-wrap: wrap;
   gap: 12px 24px;
 }
+.footer-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.footer-contact-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+.footer-contact-icon:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.footer-contact-icon svg {
+  width: 22px;
+  height: 22px;
+}
 .footer-row > span:last-child {
   margin-left: auto;
   text-align: right;
@@ -467,10 +487,20 @@ footer a:hover {
 </section>
 <footer>
   <div class="footer-row">
-    <span>
-      Contact:
-      <a href="mailto:chlorology@oxf.gdst.net">
-        chlorology@oxf.gdst.net
+    <span class="footer-contact">
+      Contact
+      <a class="footer-contact-icon" href="mailto:chlorology@oxf.gdst.net" aria-label="Email Chlorology">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2"/>
+          <path d="m4 7 8 6 8-6"/>
+        </svg>
+      </a>
+      <a class="footer-contact-icon" href="https://www.instagram.com/chlorology.co/" aria-label="Chlorology on Instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+        </svg>
       </a>
     </span>
     <span>
