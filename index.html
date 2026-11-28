@@ -53,13 +53,52 @@ p{margin:0 0 14px}
   min-height: 100svh;
   display: grid;
   place-items: center;
+  position: relative;
+  isolation: isolate;
   padding-block: 75px 32px;
   text-align: center;
   background: linear-gradient(135deg, var(--hero1), var(--hero2));
   border-bottom: 1px solid var(--border);
 }
+.hero-cells {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hero-cells span {
+  position: absolute;
+  inset: var(--y) auto auto var(--x);
+  width: var(--size);
+  aspect-ratio: 1;
+  border: 1px solid rgb(71 171 105 / 45%);
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 35% 30%, rgb(198 250 163 / 36%) 0 6%, transparent 26%),
+    radial-gradient(ellipse at 62% 65%, rgb(20 120 68 / 52%) 0 18%, transparent 44%),
+    radial-gradient(circle at 38% 35%, rgb(133 221 113 / 62%), rgb(46 156 91 / 43%) 58%, rgb(44 160 101 / 12%) 74%);
+  box-shadow: inset 0 0 12px rgb(127 221 152 / 22%);
+  opacity: .48;
+  animation: cell-drift var(--duration) linear var(--delay) infinite;
+}
+@keyframes cell-drift {
+  from { transform: translateX(calc(-1 * var(--x) - var(--size))); }
+  to { transform: translateX(calc(100vw - var(--x))); }
+}
+@media (max-width: 700px) {
+  .hero-cells span { opacity: .24; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-cells span { animation: none; }
+}
 #home .lead { margin-inline: auto; }
-#product { min-height: 100svh; }
+#product {
+  min-height: 100svh;
+  padding-block: 40px;
+}
+#product h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); }
+#product .lead { font-size: 1rem; }
 .hero-logo {
   display: block;
   width: min(550px, 72vw);
@@ -88,7 +127,8 @@ footer{padding:28px var(--page-gutter) 40px;color:var(--muted);font-size:.9rem;b
 .cad-stage {
   position: relative;
   isolation: isolate;
-  margin-top: 22px;
+  max-width: 1000px;
+  margin: 22px auto 0;
 }
 .cad-reveal {
   position: absolute;
@@ -112,7 +152,7 @@ footer{padding:28px var(--page-gutter) 40px;color:var(--muted);font-size:.9rem;b
 .cad-stage model-viewer {
   display: block;
   width: 100%;
-  height: max(520px, 78svh);
+  height: clamp(320px, 56svh, 520px);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -121,7 +161,7 @@ footer{padding:28px var(--page-gutter) 40px;color:var(--muted);font-size:.9rem;b
   position: absolute;
   inset: 16px 16px auto auto;
   z-index: 1;
-  width: min(400px, calc(100% - 32px));
+  width: min(340px, calc(100% - 24px));
   max-height: calc(50% - 16px);
   overflow: auto;
   padding: clamp(18px, 3vw, 24px);
@@ -133,12 +173,12 @@ footer{padding:28px var(--page-gutter) 40px;color:var(--muted);font-size:.9rem;b
   box-shadow: 0 4px 16px #0002;
 }
 .cad-info h3 {
-  font-size: 1.2rem;
+  font-size: 1.05rem;
 }
 .cad-info p {
   margin: 0;
   color: var(--muted);
-  font-size: 1.05rem;
+  font-size: .95rem;
 }
 .cad-status {
   position: absolute;
@@ -185,9 +225,6 @@ footer{padding:28px var(--page-gutter) 40px;color:var(--muted);font-size:.9rem;b
     inset: auto 10px 10px;
     width: auto;
   }
-  .cad-stage model-viewer {
-    height: max(360px, 72svh);
-  }
 }
 footer a {
   color: var(--text);
@@ -220,7 +257,18 @@ footer a:hover {
 <ul><li><a href="#home">Home</a></li><li><a href="#product">Product</a></li><li><a href="#team">Team</a></li><li><a href="#Target">Target</a></li></ul>
 </nav></header>
 
-<section id="home"><div class="in">
+<section id="home">
+<div class="hero-cells" aria-hidden="true">
+  <span style="--x:7vw; --y:20%; --size:clamp(42px, 8vw, 120px); --duration:70s; --delay:-18s"></span>
+  <span style="--x:19vw; --y:10%; --size:clamp(20px, 3vw, 48px); --duration:55s; --delay:-36s"></span>
+  <span style="--x:3vw; --y:61%; --size:clamp(22px, 4vw, 56px); --duration:80s; --delay:-54s"></span>
+  <span style="--x:18vw; --y:77%; --size:clamp(32px, 6vw, 90px); --duration:75s; --delay:-30s"></span>
+  <span style="--x:85vw; --y:17%; --size:clamp(36px, 7vw, 105px); --duration:85s; --delay:-48s"></span>
+  <span style="--x:94vw; --y:50%; --size:clamp(25px, 5vw, 74px); --duration:60s; --delay:-24s"></span>
+  <span style="--x:79vw; --y:81%; --size:clamp(25px, 4vw, 64px); --duration:65s; --delay:-42s"></span>
+  <span style="--x:90vw; --y:72%; --size:clamp(16px, 2vw, 32px); --duration:50s; --delay:-12s"></span>
+</div>
+<div class="in">
 <img class="hero-logo" src="./logo.png" alt="Chlorology">
 <p class="eyebrow">Energy &amp; Environment</p>
 <h1>Pure air, Powered by Algae.</h1>
