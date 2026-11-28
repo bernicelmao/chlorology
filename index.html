@@ -93,9 +93,12 @@ p{margin:0 0 14px}
   .hero-cells span { animation: none; }
 }
 #home .lead { margin-inline: auto; }
-#product {
+#product { padding-block: 0 40px; }
+.product-overview {
+  display: flex;
+  flex-direction: column;
   min-height: 100svh;
-  padding-block: 40px;
+  padding-top: 40px;
 }
 #product h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); }
 #product .lead { font-size: 1rem; }
@@ -127,6 +130,9 @@ footer{padding:28px var(--page-gutter) 40px;color:var(--muted);font-size:.9rem;b
 .cad-stage {
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex: 1 0 auto;
+  width: 100%;
   max-width: 1000px;
   margin: 22px auto 0;
 }
@@ -137,7 +143,8 @@ footer{padding:28px var(--page-gutter) 40px;color:var(--muted);font-size:.9rem;b
   width: 100%;
   border: 0;
   border-radius: 14px;
-  background: rgb(0 0 0 / 58%);
+  background: radial-gradient(ellipse closest-side, rgb(0 0 0 / 72%) 30%, transparent 100%);
+  text-shadow: 0 1px 5px #000;
   color: #fff;
   font: inherit;
   font-size: clamp(1.1rem, 3vw, 1.6rem);
@@ -152,10 +159,10 @@ footer{padding:28px var(--page-gutter) 40px;color:var(--muted);font-size:.9rem;b
 .cad-stage model-viewer {
   display: block;
   width: 100%;
-  height: clamp(320px, 56svh, 520px);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  height: auto;
+  min-height: 320px;
+  background: transparent;
+  border: 0;
 }
 .cad-info {
   position: absolute;
@@ -280,9 +287,12 @@ footer a:hover {
 </div></section>
 
 <section id="product">
+<div class="product-overview">
+<div>
 <p class="eyebrow">Product</p>
 <h2>A living air purifier</h2>
 <p class="lead">Our photobioreactor uses Chlorella microalgae, kept growing by solar-powered LEDs, to take pollutants out of city air and give back clean oxygen.</p>
+</div>
 <div class="cad-stage">
   <button class="cad-reveal" id="cad-reveal" type="button" aria-controls="cad-viewer" hidden>Click to view our product</button>
   <model-viewer
@@ -369,6 +379,7 @@ footer a:hover {
     <p id="cad-info-text"></p>
   </div>
   <span class="cad-status" id="cad-status" role="status"></span>
+</div>
 </div>
 <div class="grid">
 <div class="card"><span class="num">1</span><h3>Air in</h3><p>An intake vent draws polluted street-level air into the unit.</p></div>
