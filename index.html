@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f9f3;--surface:#fff;--text:#14291c;--muted:#4a6355;--accent:#2e8b57;--accent-ink:#fff;--border:#d3e2d6;--hero1:#dff2e4;--hero2:#e3f1f6;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+--page-gutter:clamp(16px,3vw,48px);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1912;--surface:#15261b;--text:#e6f1ea;--muted:#9db8a8;--accent:#5fcf90;--accent-ink:#0d1912;--border:#27412f;--hero1:#14301f;--hero2:#122b33;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0d1912;--surface:#15261b;--text:#e6f1ea;--muted:#9db8a8;--accent:#5fcf90;--accent-ink:#0d1912;--border:#27412f;--hero1:#14301f;--hero2:#122b33;color-scheme:dark}
 html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
@@ -30,7 +30,7 @@ header {
   background: transparent;
   border: none;
 }
-nav{max-width:960px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+nav{padding:12px var(--page-gutter);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{font-weight:700;letter-spacing:.2px}
 nav ul {
   display: flex;
@@ -41,15 +41,14 @@ nav ul {
 }
 nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:15px}
 nav a:hover{color:var(--accent)}
-section{max-width:960px;margin:0 auto;padding:64px 20px}
+section{padding:64px var(--page-gutter)}
 h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.1;margin:0 0 16px}
 h2{font-size:clamp(1.5rem,4vw,2.1rem);margin:0 0 8px}
 h3{margin:0 0 6px;font-size:1.05rem}
 p{margin:0 0 14px}
 .lead{font-size:1.15rem;color:var(--muted);max-width:640px}
 .eyebrow{color:var(--accent);font-weight:700;text-transform:uppercase;font-size:.8rem;letter-spacing:.12em}
-#home{max-width:none;background:linear-gradient(135deg,var(--hero1),var(--hero2));border-bottom:1px solid var(--border)}
-#home .in{max-width:960px;margin:0 auto}
+#home{background:linear-gradient(135deg,var(--hero1),var(--hero2));border-bottom:1px solid var(--border)}
 .btn{display:inline-block;background:var(--accent);color:var(--accent-ink);padding:11px 22px;border-radius:10px;text-decoration:none;font-weight:700;margin:6px 10px 0 0}
 .btn.alt{background:transparent;color:var(--text);border:1px solid var(--border)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:22px}
@@ -61,25 +60,76 @@ p{margin:0 0 14px}
 .avatar{width:56px;height:56px;border-radius:50%;background:var(--hero1);border:1px solid var(--border);margin-bottom:10px}
 .todo{color:var(--accent);font-weight:600}
 .note{font-size:.88rem;color:var(--muted);border-left:3px solid var(--accent);padding-left:12px;margin-top:18px}
-footer{max-width:960px;margin:0 auto;padding:28px 20px 40px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--border)}
-.cad-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
-  gap: 24px;
+footer{padding:28px var(--page-gutter) 40px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--border)}
+.cad-stage {
+  position: relative;
+  isolation: isolate;
   margin-top: 22px;
-  align-items: stretch;
 }
-.cad-layout model-viewer {
+.cad-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(0 0 0 / 58%);
+  color: #fff;
+  font: inherit;
+  font-size: clamp(1.1rem, 3vw, 1.6rem);
+  font-weight: 700;
+  cursor: pointer;
+}
+.cad-reveal:focus-visible,
+#cad-viewer:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.cad-stage model-viewer {
   display: block;
   width: 100%;
-  height: 550px;
-  margin-top: 0 !important;
-}
-.cad-info {
-  padding: 24px;
+  height: max(520px, 78svh);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
+}
+.cad-info {
+  position: absolute;
+  inset: 16px 16px auto auto;
+  z-index: 1;
+  width: min(300px, calc(100% - 32px));
+  max-height: calc(50% - 16px);
+  overflow: auto;
+  padding: 16px 48px 16px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px #0002;
+}
+.cad-info p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .95rem;
+}
+.cad-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.cad-reset {
+  position: absolute;
+  inset: 6px 6px auto auto;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.5rem;
+  cursor: pointer;
 }
 .cad-marker {
   width: 36px;
@@ -102,11 +152,12 @@ footer{max-width:960px;margin:0 auto;padding:28px 20px 40px;color:var(--muted);f
   color: var(--bg);
 }
 @media (max-width: 700px) {
-  .cad-layout {
-    grid-template-columns: 1fr;
+  .cad-info {
+    inset: auto 12px 12px;
+    width: auto;
   }
-  .cad-layout model-viewer {
-    height: 420px;
+  .cad-stage model-viewer {
+    height: max(360px, 72svh);
   }
 }
 .brand {
@@ -135,11 +186,6 @@ footer{max-width:960px;margin:0 auto;padding:28px 20px 40px;color:var(--muted);f
     padding-top: 100px;
   }
 }
-@media (min-width: 900px) {
-  .brand {
-    transform: translateX(-90px);
-  }
-}
 nav {
   flex-wrap: nowrap;
 }
@@ -155,7 +201,6 @@ nav ul {
   .brand {
     flex: 0 1 auto;
     min-width: 0;
-    transform: none;
   }
   .brand img {
     width: clamp(100px, 28vw, 220px);
@@ -215,21 +260,12 @@ footer a:hover {
 <p class="eyebrow">Product</p>
 <h2>A living air purifier</h2>
 <p class="lead">Our photobioreactor uses Chlorella microalgae, kept growing by solar-powered LEDs, to take pollutants out of city air and give back clean oxygen.</p>
-<div class="grid">
-<div class="card"><span class="num">1</span><h3>Air in</h3><p>An intake vent draws polluted street-level air into the unit.</p></div>
-<div class="card"><span class="num">2</span><h3>Algae at work</h3><p>Chlorella uses light and the nitrogen in NO₂, and captures CO₂ through photosynthesis.</p></div>
-<div class="card"><span class="num">3</span><h3>Clean air out</h3><p>An exhaust vent releases cleaner air and fresh oxygen back into the street.</p></div>
-<div class="card"><span class="num">4</span><h3>Harvest &amp; reuse</h3><p>Harvested biomass becomes a nutrient-rich fertiliser for local farms.</p></div>
-</div>
-<div class="grid">
-<div class="card"><h3>Self-powered</h3><p>Solar-powered internal LEDs keep the culture growing continuously.</p></div>
-<div class="card"><h3>Non-toxic</h3><p>A natural process with no harsh chemicals in the air we release.</p></div>
-<div class="card"><h3>Built for streets</h3><p>Weather-resistant polycarbonate shell and automated monitoring.</p></div>
-</div>
-<div class="cad-layout">
-  
+<div class="cad-stage">
+  <button class="cad-reveal" id="cad-reveal" type="button" aria-controls="cad-viewer" hidden>click to view our product</button>
   <model-viewer
     id="cad-viewer"
+    alt="3D model of the Chlorology photobioreactor"
+    tabindex="0"
     src="./demo-project(final).glb"
     orientation="0deg -90deg 0deg"
     camera-controls
@@ -238,10 +274,7 @@ footer a:hover {
     touch-action="pan-y"
     shadow-intensity="1.5"
     shadow-softness="0.7"
-    exposure="0.8"
-    style="background:var(--surface);
-           border:1px solid var(--border);
-           border-radius:14px;">
+    exposure="0.8">
 
     <button
       type="button"
@@ -293,16 +326,37 @@ footer a:hover {
   aria-pressed="false">
   4
 </button>
-  </model-viewer>
 
-  <aside class="cad-info" id="cad-info">
-    <div aria-live="polite" aria-atomic="true">
-      <h3 id="cad-info-title">Explore the key components</h3>
-      <p id="cad-info-text">
-        Click on the numbered markers to learn more about it.
-      </p>
-    </div>
-  </aside>
+<button
+  type="button"
+  class="cad-marker"
+  slot="hotspot-solar-panel"
+  data-position="-0.55m 3.8m 0.95m"
+  data-normal="0 0 1"
+  data-part="solarPanel"
+  aria-label="About the Solar Panel"
+  aria-controls="cad-info"
+  aria-pressed="false">
+  5
+</button>
+  </model-viewer>
+  <div class="cad-info" id="cad-info" hidden>
+    <button class="cad-reset" id="cad-reset" type="button" aria-label="Close details and reset view">×</button>
+    <h3 id="cad-info-title"></h3>
+    <p id="cad-info-text"></p>
+  </div>
+  <span class="cad-status" id="cad-status" role="status"></span>
+</div>
+<div class="grid">
+<div class="card"><span class="num">1</span><h3>Air in</h3><p>An intake vent draws polluted street-level air into the unit.</p></div>
+<div class="card"><span class="num">2</span><h3>Algae at work</h3><p>Chlorella uses light and the nitrogen in NO₂, and captures CO₂ through photosynthesis.</p></div>
+<div class="card"><span class="num">3</span><h3>Clean air out</h3><p>An exhaust vent releases cleaner air and fresh oxygen back into the street.</p></div>
+<div class="card"><span class="num">4</span><h3>Harvest &amp; reuse</h3><p>Harvested biomass becomes a nutrient-rich fertiliser for local farms.</p></div>
+</div>
+<div class="grid">
+<div class="card"><h3>Self-powered</h3><p>Solar-powered internal LEDs keep the culture growing continuously.</p></div>
+<div class="card"><h3>Non-toxic</h3><p>A natural process with no harsh chemicals in the air we release.</p></div>
+<div class="card"><h3>Built for streets</h3><p>Weather-resistant polycarbonate shell and automated monitoring.</p></div>
 </div>
 </section>
 <section id="team">
@@ -374,23 +428,65 @@ footer a:hover {
   phRegulator: {
     title: "pH Regulator",
     text: "The pH regulation system monitors the culture’s acidity and controls buffer dosing to help maintain suitable growing conditions."
+  },
+  solarPanel: {
+    title: "Solar Panel",
+    text: "Solar panel details coming soon."
   }
 };
   
-  const cadMarkers = document.querySelectorAll(".cad-marker");
+  const cadViewer = document.getElementById("cad-viewer");
+  const cadReveal = document.getElementById("cad-reveal");
+  const cadMarkers = cadViewer.querySelectorAll(".cad-marker");
+  const cadInfo = document.getElementById("cad-info");
+  const cadInfoTitle = document.getElementById("cad-info-title");
+  const cadInfoText = document.getElementById("cad-info-text");
+  const cadStatus = document.getElementById("cad-status");
+  const overviewOrbit = cadViewer.getAttribute("camera-orbit");
+  const overviewTarget = cadViewer.getAttribute("camera-target");
+
+  cadViewer.inert = true;
+  cadMarkers.forEach((marker) => {
+    marker.hidden = true;
+  });
+  cadReveal.hidden = false;
+
+  cadReveal.addEventListener("click", () => {
+    cadViewer.inert = false;
+    cadMarkers.forEach((marker) => {
+      marker.hidden = false;
+    });
+    cadReveal.hidden = true;
+    cadViewer.focus({ preventScroll: true });
+  });
 
   cadMarkers.forEach((marker) => {
     marker.addEventListener("click", () => {
       const part = cadParts[marker.dataset.part];
       if (!part) return;
 
-      document.getElementById("cad-info-title").textContent = part.title;
-      document.getElementById("cad-info-text").textContent = part.text;
+      cadInfoTitle.textContent = part.title;
+      cadInfoText.textContent = part.text;
+      cadInfo.hidden = false;
+      cadStatus.textContent = `${part.title}. ${part.text}`;
+
+      const { theta, phi } = cadViewer.getCameraOrbit();
+      cadViewer.cameraTarget = marker.dataset.position;
+      cadViewer.cameraOrbit = `${theta}rad ${phi}rad 90%`;
 
       cadMarkers.forEach((button) => {
         button.setAttribute("aria-pressed", String(button === marker));
       });
     });
+  });
+
+  document.getElementById("cad-reset").addEventListener("click", () => {
+    cadInfo.hidden = true;
+    cadStatus.textContent = "";
+    cadViewer.cameraTarget = overviewTarget;
+    cadViewer.cameraOrbit = overviewOrbit;
+    cadMarkers.forEach((marker) => marker.setAttribute("aria-pressed", "false"));
+    cadViewer.focus({ preventScroll: true });
   });
 </script>
 </body>
