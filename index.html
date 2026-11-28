@@ -22,15 +22,16 @@ body {
 }
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
 header {
-  position: absolute;
-  top: 0;
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
   left: 0;
   width: 100%;
   z-index: 9;
-  background: transparent;
+  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
   border: none;
 }
-nav{padding:12px var(--page-gutter);display:flex;justify-content:center;align-items:center}
+nav{line-height:24px;padding:12px var(--page-gutter);display:flex;justify-content:center;align-items:center}
 nav ul {
   display: flex;
   gap: clamp(14px, 4vw, 32px);
@@ -98,7 +99,10 @@ p{margin:0 0 14px}
   display: flex;
   flex-direction: column;
   min-height: 100svh;
-  padding-top: 40px;
+  padding-top: calc(64px + env(safe-area-inset-top, 0px));
+}
+#team, #Target {
+  padding-top: calc(64px + env(safe-area-inset-top, 0px));
 }
 #product h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); }
 #product .lead { font-size: 1rem; }
