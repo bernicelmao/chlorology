@@ -84,10 +84,10 @@ p{margin:0 0 14px}
     radial-gradient(circle at 38% 35%, rgb(133 221 113 / 62%), rgb(46 156 91 / 43%) 58%, rgb(44 160 101 / 12%) 74%);
   box-shadow: inset 0 0 12px rgb(127 221 152 / 22%);
   opacity: .48;
-  animation: cell-drift var(--duration) linear var(--delay) infinite;
+  animation: cell-drift 72s linear var(--delay) infinite;
 }
 @keyframes cell-drift {
-  from { transform: translateX(calc(-1 * var(--x) - var(--size))); }
+  from { transform: translateX(calc(-1 * var(--x) - 120px)); }
   to { transform: translateX(calc(100vw - var(--x))); }
 }
 @media (max-width: 700px) {
@@ -118,7 +118,7 @@ p{margin:0 0 14px}
 @media (min-width: 960px) {
   .product-overview {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 64%);
+    grid-template-columns: minmax(0, 28%) minmax(0, 1fr) minmax(210px, 24%);
     align-items: center;
     gap: 20px;
     padding-bottom: calc(64px + env(safe-area-inset-top, 0px));
@@ -126,6 +126,12 @@ p{margin:0 0 14px}
   .product-overview .cad-stage {
     grid-column: 2;
     max-width: none;
+    margin: 0;
+  }
+  .product-overview .cad-info {
+    grid-column: 3;
+    align-self: center;
+    width: 100%;
     margin: 0;
   }
   .product-overview .cad-stage model-viewer {
@@ -196,12 +202,9 @@ footer{padding:28px var(--page-gutter) 40px;color:var(--muted);font-size:.9rem;b
   border-radius: 14px;
 }
 .cad-info {
-  position: absolute;
-  inset: 16px 16px auto auto;
-  z-index: 1;
-  width: min(340px, calc(100% - 24px));
-  max-height: calc(50% - 16px);
-  overflow: auto;
+  position: relative;
+  width: min(100%, 540px);
+  margin: 16px auto 0;
   padding: clamp(18px, 3vw, 24px);
   padding-inline-end: 48px;
   background: var(--surface);
@@ -237,12 +240,6 @@ footer{padding:28px var(--page-gutter) 40px;color:var(--muted);font-size:.9rem;b
   font: inherit;
   font-size: 1.5rem;
   cursor: pointer;
-}
-@media (max-width: 700px) {
-  .cad-info {
-    inset: auto 10px 10px;
-    width: auto;
-  }
 }
 footer a {
   color: var(--text);
@@ -347,6 +344,15 @@ footer a:hover {
   font-size: clamp(1.5rem, 4vw, 2.1rem);
   margin: 0;
 }
+#why-us-title {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+}
+#why-us .card h3 {
+  font-size: 1.3rem;
+}
+#why-us .card p {
+  font-size: 1.1rem;
+}
 .product-video-frame {
   display: grid;
   place-items: center;
@@ -386,19 +392,19 @@ footer a:hover {
 </head>
 <body>
 <header><nav>
-<ul><li><a href="#home">Home</a></li><li><a href="#product">Product</a></li><li><a href="#team">Team</a></li><li><a href="#Target">Target</a></li></ul>
+<ul><li><a href="#home">Home</a></li><li><a href="#product">Product</a></li><li><a href="#Target">Target</a></li><li><a href="#team">Team</a></li></ul>
 </nav></header>
 
 <section id="home">
 <div class="hero-cells" aria-hidden="true">
-  <span style="--x:7vw; --y:20%; --size:clamp(42px, 8vw, 120px); --duration:70s; --delay:-18s"></span>
-  <span style="--x:19vw; --y:10%; --size:clamp(20px, 3vw, 48px); --duration:55s; --delay:-36s"></span>
-  <span style="--x:3vw; --y:61%; --size:clamp(22px, 4vw, 56px); --duration:80s; --delay:-54s"></span>
-  <span style="--x:18vw; --y:77%; --size:clamp(32px, 6vw, 90px); --duration:75s; --delay:-30s"></span>
-  <span style="--x:85vw; --y:17%; --size:clamp(36px, 7vw, 105px); --duration:85s; --delay:-48s"></span>
-  <span style="--x:94vw; --y:50%; --size:clamp(25px, 5vw, 74px); --duration:60s; --delay:-24s"></span>
-  <span style="--x:79vw; --y:81%; --size:clamp(25px, 4vw, 64px); --duration:65s; --delay:-42s"></span>
-  <span style="--x:90vw; --y:72%; --size:clamp(16px, 2vw, 32px); --duration:50s; --delay:-12s"></span>
+  <span style="--x:7vw; --y:20%; --size:clamp(42px, 8vw, 120px); --delay:-4s"></span>
+  <span style="--x:19vw; --y:10%; --size:clamp(20px, 3vw, 48px); --delay:-13s"></span>
+  <span style="--x:3vw; --y:61%; --size:clamp(22px, 4vw, 56px); --delay:-22s"></span>
+  <span style="--x:18vw; --y:77%; --size:clamp(32px, 6vw, 90px); --delay:-31s"></span>
+  <span style="--x:85vw; --y:17%; --size:clamp(36px, 7vw, 105px); --delay:-40s"></span>
+  <span style="--x:94vw; --y:50%; --size:clamp(25px, 5vw, 74px); --delay:-49s"></span>
+  <span style="--x:79vw; --y:81%; --size:clamp(25px, 4vw, 64px); --delay:-58s"></span>
+  <span style="--x:90vw; --y:72%; --size:clamp(16px, 2vw, 32px); --delay:-67s"></span>
 </div>
 <div class="in">
 <img class="hero-logo" src="./logo.png" alt="Chlorology">
@@ -443,13 +449,13 @@ footer a:hover {
     exposure="0.8">
 
   </model-viewer>
+  <span class="cad-status" id="cad-status" role="status"></span>
+</div>
   <div class="cad-info" id="cad-info" hidden>
     <button class="cad-reset" id="cad-reset" type="button" aria-label="Close details and reset view">×</button>
     <h3 id="cad-info-title"></h3>
     <p id="cad-info-text"></p>
   </div>
-  <span class="cad-status" id="cad-status" role="status"></span>
-</div>
 </div>
 <div class="steps-header">
   <h3 id="product-steps-title">How it works:</h3>
@@ -497,7 +503,7 @@ footer a:hover {
 </div>
 </section>
 <section id="why-us" aria-labelledby="why-us-title">
-<h2 id="why-us-title">Why us</h2>
+<h2 id="why-us-title">Why us?</h2>
 <div class="grid">
 <div class="card"><h3>Self-powered</h3><p>Solar-powered internal LEDs keep the culture growing continuously.</p></div>
 <div class="card"><h3>Non-toxic</h3><p>A natural process with no harsh chemicals in the air we release.</p></div>
@@ -509,6 +515,22 @@ footer a:hover {
 <!-- Replace the placeholder below with the YouTube embed iframe when the video is ready. -->
 <div class="ph product-video-frame">Product video coming soon</div>
 </section>
+<section id="Target">
+<p class="eyebrow">Target</p>
+<h2>What we are aiming for</h2>
+<p class="lead">Our performance goals and who we want to help first.</p>
+<div class="grid">
+<div class="card"><div class="big">80–90%</div><h3>NO₂ removal per hour</h3><p>Design target within the unit’s intake radius.</p></div>
+<div class="card"><div class="big">Daily</div><h3>CO₂ captured</h3><p>We will track the total mass converted into biomass each day.</p></div>
+<div class="card"><div class="big">Circular</div><h3>Biomass reuse</h3><p>Harvested algae supplied to local farms as fertiliser.</p></div>
+</div>
+<div class="grid">
+<div class="card"><h3>Who we serve</h3><p>City councils seeking cost-effective ways to cut NO₂ and CO₂, plus commercial developers and science park managers, for the benefit of residents in dense areas.</p></div>
+<div class="card"><h3>First pilots</h3><p>University science departments and office hubs along busy routes such as St Clement’s in Oxford.</p></div>
+</div>
+<p class="note">These are our targets. We will publish test results here as we gather them.</p>
+</section>
+
 <section id="team">
 <p class="eyebrow">Team</p>
 <h2>Meet the team</h2>
@@ -535,22 +557,6 @@ footer a:hover {
   bioreactor tanks that keep them alive and cleaning air.
   </p> </div>
 </div>
-</section>
-
-<section id="Target">
-<p class="eyebrow">Target</p>
-<h2>What we are aiming for</h2>
-<p class="lead">Our performance goals and who we want to help first.</p>
-<div class="grid">
-<div class="card"><div class="big">80–90%</div><h3>NO₂ removal per hour</h3><p>Design target within the unit’s intake radius.</p></div>
-<div class="card"><div class="big">Daily</div><h3>CO₂ captured</h3><p>We will track the total mass converted into biomass each day.</p></div>
-<div class="card"><div class="big">Circular</div><h3>Biomass reuse</h3><p>Harvested algae supplied to local farms as fertiliser.</p></div>
-</div>
-<div class="grid">
-<div class="card"><h3>Who we serve</h3><p>City councils seeking cost-effective ways to cut NO₂ and CO₂, plus commercial developers and science park managers, for the benefit of residents in dense areas.</p></div>
-<div class="card"><h3>First pilots</h3><p>University science departments and office hubs along busy routes such as St Clement’s in Oxford.</p></div>
-</div>
-<p class="note">These are our targets. We will publish test results here as we gather them.</p>
 </section>
 <footer>
   <div class="footer-row">
