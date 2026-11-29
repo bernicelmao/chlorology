@@ -238,26 +238,6 @@ footer{padding:28px var(--page-gutter) 40px;color:var(--muted);font-size:.9rem;b
   font-size: 1.5rem;
   cursor: pointer;
 }
-.cad-marker {
-  width: 36px;
-  height: 36px;
-  border: 2px solid white;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 2px 8px #0005;
-}
-.cad-marker:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 4px;
-}
-.cad-marker[aria-pressed="true"] {
-  background: var(--text);
-  color: var(--bg);
-}
 @media (max-width: 700px) {
   .cad-info {
     inset: auto 10px 10px;
@@ -306,6 +286,99 @@ footer a:hover {
 .card .team-description {
   margin-top: 12px;
 }
+.product-components {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cad-component {
+  max-width: 100%;
+  padding: 6px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--hero1), var(--surface));
+  color: var(--text);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 20%, transparent);
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: start;
+  cursor: pointer;
+}
+.cad-component:hover,
+.cad-component[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 3px 14px color-mix(in srgb, var(--accent) 38%, transparent);
+}
+.cad-component:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.product-steps {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 12px;
+}
+.product-steps .card {
+  flex: 0 0 min(82%, 460px);
+  scroll-snap-align: start;
+}
+.product-steps .card:last-child {
+  scroll-snap-align: end;
+}
+.steps-header {
+  display: grid;
+  gap: 12px;
+  margin: 22px 0 10px;
+}
+#product-steps-title,
+#why-us-title,
+#product-video-title {
+  text-align: center;
+}
+#product-steps-title {
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  margin: 0;
+}
+.product-video-frame {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 900px;
+  aspect-ratio: 16 / 9;
+  margin-inline: auto;
+}
+.step-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.step-controls button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+.step-controls button:hover {
+  border-color: var(--accent);
+}
+.step-controls button:focus-visible,
+.product-steps:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
 </style>
   <script type="module"
   src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js">
@@ -344,6 +417,14 @@ footer a:hover {
 <p class="eyebrow">Product</p>
 <h2>A living air purifier</h2>
 <p class="lead">Our photobioreactor uses Chlorella microalgae, kept growing by solar-powered LEDs, to take pollutants out of city air and give back clean oxygen.</p>
+<h3>Core components</h3>
+<ul class="product-components" role="list">
+  <li><button type="button" class="cad-component" data-part="algae" data-position="0.63m -0.3m 0m" aria-controls="cad-viewer cad-info" aria-pressed="false">Biomass Collection Chamber</button></li>
+  <li><button type="button" class="cad-component" data-part="photobioreactor" data-position="0.5m 1.7m 0m" aria-controls="cad-viewer cad-info" aria-pressed="false">Photobioreactor</button></li>
+  <li><button type="button" class="cad-component" data-part="topLight" data-position="0.6m 3.1m 0m" aria-controls="cad-viewer cad-info" aria-pressed="false">Reflective Surface and LED Lighting</button></li>
+  <li><button type="button" class="cad-component" data-part="phRegulator" data-position="-1m 0.2m 0m" aria-controls="cad-viewer cad-info" aria-pressed="false">pH Regulator</button></li>
+  <li><button type="button" class="cad-component" data-part="solarPanel" data-position="-0.55m 3.8m 0.95m" aria-controls="cad-viewer cad-info" aria-pressed="false">Solar Panel</button></li>
+</ul>
 </div>
 <div class="cad-stage">
   <button class="cad-reveal" id="cad-reveal" type="button" aria-controls="cad-viewer" hidden>Click to view our product</button>
@@ -361,69 +442,6 @@ footer a:hover {
     shadow-softness="0.7"
     exposure="0.8">
 
-    <button
-      type="button"
-      class="cad-marker"
-      slot="hotspot-algae"
-      data-position="0.63m -0.3m 0m"
-      data-normal="0 0 1"
-      data-part="algae"
-      aria-label="About the Algae Biomass Collector"
-      aria-controls="cad-info"
-      aria-pressed="false">
-      1
-    </button>
-      <button
-  type="button"
-  class="cad-marker"
-  slot="hotspot-photobioreactor"
-  data-position="0.5m 1.7m 0m"
-  data-normal="0 0 1"
-  data-part="photobioreactor"
-  aria-label="About the Photobioreactor"
-  aria-controls="cad-info"
-  aria-pressed="false">
-  2
-</button>
-
-<button
-  type="button"
-  class="cad-marker"
-  slot="hotspot-top-light"
-  data-position="0.6m 3.1m 0m"
-  data-normal="0 0 1"
-  data-part="topLight"
-  aria-label="About the Reflective Surface and LED Lighting"
-  aria-controls="cad-info"
-  aria-pressed="false">
-  3
-</button>
-
-<button
-  type="button"
-  class="cad-marker"
-  slot="hotspot-ph-regulator"
-  data-position="-1m 0.2m 0m"
-  data-normal="0 0 1"
-  data-part="phRegulator"
-  aria-label="About the pH Regulator"
-  aria-controls="cad-info"
-  aria-pressed="false">
-  4
-</button>
-
-<button
-  type="button"
-  class="cad-marker"
-  slot="hotspot-solar-panel"
-  data-position="-0.55m 3.8m 0.95m"
-  data-normal="0 0 1"
-  data-part="solarPanel"
-  aria-label="About the Solar Panel"
-  aria-controls="cad-info"
-  aria-pressed="false">
-  5
-</button>
   </model-viewer>
   <div class="cad-info" id="cad-info" hidden>
     <button class="cad-reset" id="cad-reset" type="button" aria-label="Close details and reset view">×</button>
@@ -433,17 +451,63 @@ footer a:hover {
   <span class="cad-status" id="cad-status" role="status"></span>
 </div>
 </div>
-<div class="grid">
-<div class="card"><span class="num">1</span><h3>Air in</h3><p>An intake vent draws polluted street-level air into the unit.</p></div>
-<div class="card"><span class="num">2</span><h3>Algae at work</h3><p>Chlorella uses light and the nitrogen in NO₂, and captures CO₂ through photosynthesis.</p></div>
-<div class="card"><span class="num">3</span><h3>Clean air out</h3><p>An exhaust vent releases cleaner air and fresh oxygen back into the street.</p></div>
-<div class="card"><span class="num">4</span><h3>Harvest &amp; reuse</h3><p>Harvested biomass becomes a nutrient-rich fertiliser for local farms.</p></div>
+<div class="steps-header">
+  <h3 id="product-steps-title">How it works:</h3>
+<div class="step-controls">
+  <button type="button" id="steps-previous" aria-label="Scroll steps left" aria-controls="product-steps">←</button>
+  <button type="button" id="steps-next" aria-label="Scroll steps right" aria-controls="product-steps">→</button>
 </div>
+</div>
+<div class="product-steps" id="product-steps" role="region" aria-labelledby="product-steps-title" tabindex="0">
+  <article class="card">
+    <span class="num">1</span>
+    <h3>Power &amp; Grow Light</h3>
+    <div class="step-content">
+      <p>Solar + battery power run the system day and night, while internal 430 nm blue and 660 nm red LEDs light the algae inside the column.</p>
+    </div>
+  </article>
+  <article class="card">
+    <span class="num">2</span>
+    <h3>Air Intake &amp; Micro-Bubbles</h3>
+    <div class="step-content">
+      <p>A quiet pump draws in street air (10–30 L/min) and pushes it through a fine-bubble sparger at the base to create slow-rising micro-bubbles.</p>
+    </div>
+  </article>
+  <article class="card">
+    <span class="num">3</span>
+    <h3>NO₂ Capture &amp; pH Balance</h3>
+    <div class="step-content">
+      <p>Soluble NO₂ and CO₂ dissolve into the BG-11 liquid while a pH sensor and sodium bicarbonate dosing pump keep acidity balanced.</p>
+    </div>
+  </article>
+  <article class="card">
+    <span class="num">4</span>
+    <h3>Algae Growth &amp; Clean Vent</h3>
+    <div class="step-content">
+      <p><em>Chlorella vulgaris</em> absorbs nitrogen and carbon to grow biomass under the LEDs, while filtered air and oxygen vent out the top.</p>
+    </div>
+  </article>
+  <article class="card">
+    <span class="num">5</span>
+    <h3>Underground Biomass Swap</h3>
+    <div class="step-content">
+      <p>At target OD680 density, gravity drains concentrated algae through a quick-disconnect valve into a removable underground canister under a flush sidewalk hatch.</p>
+    </div>
+  </article>
+</div>
+</section>
+<section id="why-us" aria-labelledby="why-us-title">
+<h2 id="why-us-title">Why us</h2>
 <div class="grid">
 <div class="card"><h3>Self-powered</h3><p>Solar-powered internal LEDs keep the culture growing continuously.</p></div>
 <div class="card"><h3>Non-toxic</h3><p>A natural process with no harsh chemicals in the air we release.</p></div>
 <div class="card"><h3>Built for streets</h3><p>Weather-resistant polycarbonate shell and automated monitoring.</p></div>
 </div>
+</section>
+<section id="product-video" aria-labelledby="product-video-title">
+<h2 id="product-video-title">See Our Product in Action</h2>
+<!-- Replace the placeholder below with the YouTube embed iframe when the video is ready. -->
+<div class="ph product-video-frame">Product video coming soon</div>
 </section>
 <section id="team">
 <p class="eyebrow">Team</p>
@@ -538,7 +602,8 @@ footer a:hover {
   
   const cadViewer = document.getElementById("cad-viewer");
   const cadReveal = document.getElementById("cad-reveal");
-  const cadMarkers = cadViewer.querySelectorAll(".cad-marker");
+  const cadComponents = document.querySelectorAll(".cad-component");
+  let selectedComponent = null;
   const cadInfo = document.getElementById("cad-info");
   const cadInfoTitle = document.getElementById("cad-info-title");
   const cadInfoText = document.getElementById("cad-info-text");
@@ -547,48 +612,66 @@ footer a:hover {
   const overviewTarget = cadViewer.getAttribute("camera-target");
 
   cadViewer.inert = true;
-  cadMarkers.forEach((marker) => {
-    marker.hidden = true;
-  });
   cadReveal.hidden = false;
 
-  cadReveal.addEventListener("click", () => {
+  function revealCadViewer() {
     cadViewer.inert = false;
-    cadMarkers.forEach((marker) => {
-      marker.hidden = false;
-    });
     cadReveal.hidden = true;
+  }
+
+  cadReveal.addEventListener("click", () => {
+    revealCadViewer();
     cadViewer.focus({ preventScroll: true });
   });
 
-  cadMarkers.forEach((marker) => {
-    marker.addEventListener("click", () => {
-      const part = cadParts[marker.dataset.part];
-      if (!part) return;
+  cadComponents.forEach((button) => {
+    button.addEventListener("click", () => {
+      revealCadViewer();
+      selectedComponent = button;
+      const part = cadParts[button.dataset.part];
 
       cadInfoTitle.textContent = part.title;
       cadInfoText.textContent = part.text;
       cadInfo.hidden = false;
       cadStatus.textContent = `${part.title}. ${part.text}`;
 
-      const { theta, phi } = cadViewer.getCameraOrbit();
-      cadViewer.cameraTarget = marker.dataset.position;
-      cadViewer.cameraOrbit = `${theta}rad ${phi}rad 90%`;
+      const orbit = cadViewer.getCameraOrbit?.();
+      cadViewer.setAttribute("camera-target", button.dataset.position);
+      cadViewer.setAttribute("camera-orbit", orbit ? `${orbit.theta}rad ${orbit.phi}rad 90%` : "0deg 90deg 90%");
 
-      cadMarkers.forEach((button) => {
-        button.setAttribute("aria-pressed", String(button === marker));
+      cadComponents.forEach((component) => {
+        component.setAttribute("aria-pressed", String(component === button));
       });
+
+      if (matchMedia("(max-width: 959px)").matches) {
+        cadViewer.scrollIntoView({ block: "center", behavior: "instant" });
+      }
     });
   });
 
   document.getElementById("cad-reset").addEventListener("click", () => {
     cadInfo.hidden = true;
     cadStatus.textContent = "";
-    cadViewer.cameraTarget = overviewTarget;
-    cadViewer.cameraOrbit = overviewOrbit;
-    cadMarkers.forEach((marker) => marker.setAttribute("aria-pressed", "false"));
-    cadViewer.focus({ preventScroll: true });
+    cadViewer.setAttribute("camera-target", overviewTarget);
+    cadViewer.setAttribute("camera-orbit", overviewOrbit);
+    selectedComponent.setAttribute("aria-pressed", "false");
+    selectedComponent.focus();
+    selectedComponent = null;
   });
+  const productSteps = document.getElementById("product-steps");
+
+  function scrollProductSteps(direction) {
+    const cardWidth = productSteps.firstElementChild.getBoundingClientRect().width;
+    const gap = parseFloat(getComputedStyle(productSteps).columnGap);
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    productSteps.scrollBy({
+      left: direction * (cardWidth + gap),
+      behavior: reducedMotion ? "instant" : "smooth"
+    });
+  }
+
+  document.getElementById("steps-previous").addEventListener("click", () => scrollProductSteps(-1));
+  document.getElementById("steps-next").addEventListener("click", () => scrollProductSteps(1));
 </script>
 </body>
 </html>
