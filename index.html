@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f9f3;--surface:#fff;--text:#14291c;--muted:#4a6355;--accent:#2e8b57;--accent-ink:#fff;--border:#d3e2d6;--hero1:#dff2e4;--hero2:#e3f1f6;
+--section-heading-size:clamp(1.5rem,4vw,2.1rem);
 --page-gutter:clamp(16px,3vw,48px);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1912;--surface:#15261b;--text:#e6f1ea;--muted:#9db8a8;--accent:#5fcf90;--accent-ink:#0d1912;--border:#27412f;--hero1:#14301f;--hero2:#122b33;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0d1912;--surface:#15261b;--text:#e6f1ea;--muted:#9db8a8;--accent:#5fcf90;--accent-ink:#0d1912;--border:#27412f;--hero1:#14301f;--hero2:#122b33;color-scheme:dark}
@@ -48,7 +49,7 @@ nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:15px}
 nav a:hover{color:var(--accent)}
 section{padding:64px var(--page-gutter)}
 h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.1;margin:0 0 16px}
-h2{font-size:clamp(1.5rem,4vw,2.1rem);margin:0 0 8px}
+h2{font-size:var(--section-heading-size);margin:0 0 8px}
 h3{margin:0 0 6px;font-size:1.05rem}
 p{margin:0 0 14px}
 .lead{font-size:1.15rem;color:var(--muted);max-width:640px}
@@ -110,7 +111,6 @@ p{margin:0 0 14px}
 #team, #Target {
   padding-top: calc(64px + env(safe-area-inset-top, 0px));
 }
-#product h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); }
 #product .lead {
   max-width: 36ch;
   font-size: 1rem;
@@ -212,9 +212,6 @@ footer{padding:28px var(--page-gutter) 40px;color:var(--muted);font-size:.9rem;b
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: 0 4px 16px #0002;
-}
-.cad-info h3 {
-  font-size: 1.05rem;
 }
 .cad-info p {
   margin: 0;
@@ -341,11 +338,8 @@ footer a:hover {
   text-align: center;
 }
 #product-steps-title {
-  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  font-size: var(--section-heading-size);
   margin: 0;
-}
-#why-us-title {
-  font-size: clamp(2rem, 5vw, 2.75rem);
 }
 #why-us .card h3 {
   font-size: 1.3rem;
@@ -385,6 +379,39 @@ footer a:hover {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+#problem {
+  background: color-mix(in srgb, var(--hero1) 45%, var(--bg));
+  border-bottom: 1px solid var(--border);
+}
+#problem-title {
+  max-width: 26ch;
+  line-height: 1.12;
+  margin-bottom: 16px;
+}
+#problem .lead { max-width: 72ch; }
+.problem-stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  margin-top: 28px;
+}
+.problem-stats .card {
+  padding: clamp(20px, 3vw, 36px);
+}
+.problem-stats .card:last-child {
+  background: linear-gradient(145deg, var(--surface), var(--hero1));
+}
+.problem-stat {
+  color: var(--accent);
+  font-size: clamp(1.75rem, 3.2vw, 2.85rem);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+.problem-stats h3 {
+  font-size: .84rem;
+  letter-spacing: .07em;
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
 </style>
   <script type="module"
   src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js">
@@ -416,6 +443,29 @@ footer a:hover {
   <a class="btn alt" href="#Target">Our Target</a>
 </div>
 </div></section>
+
+<section id="problem" aria-labelledby="problem-title">
+<p class="eyebrow">The Problem</p>
+<h2 id="problem-title">Urban pollution corridors are choking pedestrian air</h2>
+<p class="lead">Along busy city roads, bus stops, and school routes, vehicle exhaust traps nitrogen dioxide (NO₂) right at breathing height. Dense streets leave little room for roadside trees or greenery—and existing street lamps light the pavement without cleaning the air people breathe.</p>
+<div class="grid problem-stats">
+  <article class="card">
+    <div class="problem-stat">40–48 µg/m³</div>
+    <h3>ROADSIDE NO₂ LEVELS IN URBAN HOTSPOTS</h3>
+    <p>Traffic-heavy corridors frequently reach or exceed the UK's 40 µg/m³ annual legal limit, irritating airways, worsening asthma, and putting children and daily commuters at highest risk.</p>
+  </article>
+  <article class="card">
+    <div class="problem-stat">&lt;0.1 m²</div>
+    <h3>NEW GROUND FOOTPRINT PER BIO-LAMP</h3>
+    <p>Narrow pavements, underground utilities, and shaded street canyons prevent planting large trees—whereas our 100 L <em>Chlorella vulgaris</em> column fits inside a standard street-lamp post.</p>
+  </article>
+  <article class="card">
+    <div class="problem-stat">50–80%</div>
+    <h3>SINGLE-PASS SOLUBLE NO₂ CAPTURE</h3>
+    <p>Each Bio-Lamp Hub v3.0 scrubs 14.4–43.2 m³ of street air per day through fine micro-bubbles, removing up to 1.66 mg of NO₂ daily at busy roadside hotspots while releasing clean O₂.</p>
+  </article>
+</div>
+</section>
 
 <section id="product">
 <div class="product-overview">
