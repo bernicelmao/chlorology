@@ -175,7 +175,7 @@ footer{padding:28px var(--page-gutter) 40px;color:var(--muted);font-size:.9rem;b
 .cad-reveal {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 5;
   width: 100%;
   border: 0;
   border-radius: 14px;
@@ -201,6 +201,31 @@ footer{padding:28px var(--page-gutter) 40px;color:var(--muted);font-size:.9rem;b
   border: 0;
   border-radius: 14px;
 }
+.cad-views { position: relative; width: 100%; }
+.cad-views model-viewer { transition: opacity .15s linear; }
+#cad-viewer { position: relative; z-index: 2; }
+#cad-viewer-internal { position: absolute; inset: 0; z-index: 1; height: 100% !important; pointer-events: none; }
+.cad-layer {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: 4;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(92%, 420px);
+  padding: 8px 14px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 4px 16px #0002;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.cad-layer[hidden] { display: none; }
+.cad-layer input { flex: 1; min-width: 0; accent-color: var(--accent); }
 .cad-info {
   position: relative;
   width: min(100%, 540px);
@@ -484,11 +509,26 @@ footer a:hover {
 </div>
 <div class="cad-stage">
   <button class="cad-reveal" id="cad-reveal" type="button" aria-controls="cad-viewer" hidden>Click to view our product</button>
+  <div class="cad-views">
+  <model-viewer
+    id="cad-viewer-internal"
+    alt="Internal view of the Chlorology photobioreactor"
+    tabindex="-1"
+    aria-hidden="true"
+    src="./internal.glb"
+    orientation="0deg -90deg 0deg"
+    camera-orbit="0deg 90deg 105%"
+    camera-target="auto auto auto"
+    interpolation-decay="0"
+    shadow-intensity="1.5"
+    shadow-softness="0.7"
+    exposure="0.8">
+  </model-viewer>
   <model-viewer
     id="cad-viewer"
     alt="3D model of the Chlorology photobioreactor"
     tabindex="0"
-    src="./demo-project(final).glb"
+    src="./external.glb"
     orientation="0deg -90deg 0deg"
     camera-controls
     camera-orbit="0deg 90deg 105%"
@@ -499,6 +539,12 @@ footer a:hover {
     exposure="0.8">
 
   </model-viewer>
+  <div class="cad-layer" id="cad-layer" hidden>
+    <label for="cad-layer-range">Exterior</label>
+    <input id="cad-layer-range" type="range" min="0" max="100" value="0" step="1" aria-label="Fade from exterior view to interior view">
+    <label for="cad-layer-range">Interior</label>
+  </div>
+  </div>
   <span class="cad-status" id="cad-status" role="status"></span>
 </div>
   <div class="cad-info" id="cad-info" hidden>
@@ -669,6 +715,41 @@ footer a:hover {
 
   cadViewer.inert = true;
   cadReveal.hidden = false;
+
+  /* ---- Exterior / interior slider ---- */
+  const cadInternal = document.getElementById("cad-viewer-internal");
+  const cadLayer = document.getElementById("cad-layer");
+  const cadLayerRange = document.getElementById("cad-layer-range");
+  const LAYER_MODE = "fade"; // "fade" = see through the shell, "wipe" = split view
+
+  function applyLayer() {
+    const t = cadLayerRange.value / 100;            // 0 = exterior, 1 = interior
+    if (LAYER_MODE === "wipe") {
+      cadViewer.style.clipPath = `inset(0 0 0 ${t * 100}%)`; // exterior on the right, interior revealed from the left
+      cadViewer.style.opacity = 1;
+    } else {
+      cadViewer.style.clipPath = "";
+      cadViewer.style.opacity = 1 - t;
+    }
+    cadLayerRange.setAttribute("aria-valuetext", t < .05 ? "Exterior view" : t > .95 ? "Interior view" : `${Math.round(t * 100)}% interior`);
+  }
+
+  function syncInternalCamera() {
+    const orbit = cadViewer.getCameraOrbit?.();
+    const target = cadViewer.getCameraTarget?.();
+    if (!orbit || !target) return;
+    cadInternal.cameraOrbit = `${orbit.theta}rad ${orbit.phi}rad ${orbit.radius}m`;
+    cadInternal.cameraTarget = `${target.x}m ${target.y}m ${target.z}m`;
+    cadInternal.fieldOfView = cadViewer.getFieldOfView?.() + "deg";
+    cadInternal.jumpCameraToGoal?.();
+  }
+
+  cadViewer.addEventListener("camera-change", syncInternalCamera);
+  cadViewer.addEventListener("load", syncInternalCamera);
+  cadInternal.addEventListener("load", () => { cadLayer.hidden = false; syncInternalCamera(); });
+  cadInternal.addEventListener("error", () => { cadLayer.hidden = true; cadViewer.style.opacity = 1; });
+  cadLayerRange.addEventListener("input", applyLayer);
+  applyLayer();
 
   function revealCadViewer() {
     cadViewer.inert = false;
