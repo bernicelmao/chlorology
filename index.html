@@ -204,28 +204,24 @@ footer{padding:28px var(--page-gutter) 40px;color:var(--muted);font-size:.9rem;b
 .cad-views { position: relative; width: 100%; }
 .cad-views model-viewer { transition: opacity .15s linear; }
 #cad-viewer { position: relative; z-index: 2; }
-#cad-viewer-internal { position: absolute; inset: 0; z-index: 1; height: 100% !important; pointer-events: none; }
-.cad-layer {
-  position: absolute;
-  left: 50%;
-  bottom: 12px;
-  z-index: 4;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: min(92%, 420px);
-  padding: 8px 14px;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  box-shadow: 0 4px 16px #0002;
-  font-size: .85rem;
-  font-weight: 600;
-  color: var(--muted);
+#cad-viewer-internal { position: absolute; inset: 0; z-index: 1; height: 100% !important; pointer-events: none; opacity: 0; }
+.cad-divider { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+.cad-divider[hidden] { display: none; }
+.cad-line { position: absolute; top: 0; bottom: 0; width: 28px; transform: translateX(-50%); pointer-events: auto; cursor: ew-resize; touch-action: none; }
+.cad-line::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; transform: translateX(-50%); background: #fff; box-shadow: 0 0 0 1px #0004, 0 0 10px #0005; }
+.cad-handle {
+  position: absolute; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%);
+  display: grid; place-items: center; border-radius: 50%;
+  background: #fff; color: #222; border: 1px solid #0003; box-shadow: 0 2px 10px #0004;
+  pointer-events: auto; cursor: ew-resize; touch-action: none;
 }
-.cad-layer[hidden] { display: none; }
-.cad-layer input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.cad-handle:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cad-tag {
+  position: absolute; top: 12px; padding: 4px 12px; border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--border);
+  font-size: .8rem; font-weight: 700; color: var(--muted);
+}
+.cad-tag-left { left: 12px; } .cad-tag-right { right: 12px; }
 .cad-info {
   position: relative;
   width: min(100%, 540px);
@@ -539,10 +535,14 @@ footer a:hover {
     exposure="0.8">
 
   </model-viewer>
-  <div class="cad-layer" id="cad-layer" hidden>
-    <label for="cad-layer-range">Exterior</label>
-    <input id="cad-layer-range" type="range" min="0" max="100" value="0" step="1" aria-label="Fade from exterior view to interior view">
-    <label for="cad-layer-range">Interior</label>
+  <div class="cad-divider" id="cad-divider" hidden>
+    <span class="cad-tag cad-tag-left">Interior</span>
+    <span class="cad-tag cad-tag-right">Exterior</span>
+    <div class="cad-line" id="cad-line"></div>
+    <div class="cad-handle" id="cad-handle" role="slider" tabindex="0" aria-orientation="horizontal"
+         aria-label="Drag to switch between the interior and exterior views" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg>
+    </div>
   </div>
   </div>
   <span class="cad-status" id="cad-status" role="status"></span>
@@ -732,21 +732,51 @@ footer a:hover {
 
   /* ---- Exterior / interior slider ---- */
   const cadInternal = document.getElementById("cad-viewer-internal");
-  const cadLayer = document.getElementById("cad-layer");
-  const cadLayerRange = document.getElementById("cad-layer-range");
-  const LAYER_MODE = "fade"; // "fade" = see through the shell, "wipe" = split view
+  const cadDivider = document.getElementById("cad-divider");
+  const cadLine = document.getElementById("cad-line");
+  const cadHandle = document.getElementById("cad-handle");
+  const cadViews = cadViewer.parentElement;
+  const DIVIDER_START = 1;   // 1 = all exterior (line at the right edge), 0 = all interior, 0.5 = half and half
 
-  function applyLayer() {
-    const t = cadLayerRange.value / 100;            // 0 = exterior, 1 = interior
-    if (LAYER_MODE === "wipe") {
-      cadViewer.style.clipPath = `inset(0 0 0 ${t * 100}%)`; // exterior on the right, interior revealed from the left
-      cadViewer.style.opacity = 1;
-    } else {
-      cadViewer.style.clipPath = "";
-      cadViewer.style.opacity = 1 - t;
-    }
-    cadLayerRange.setAttribute("aria-valuetext", t < .05 ? "Exterior view" : t > .95 ? "Interior view" : `${Math.round(t * 100)}% interior`);
+  // Left of the line shows the exterior, right of the line shows the interior (a split view, no fading).
+  function setSplit(p) {
+    p = Math.min(1, Math.max(0, p));
+    cadViewer.style.opacity = 1;
+    cadInternal.style.opacity = 1;
+    cadViewer.style.clipPath = `inset(0 ${(1 - p) * 100}% 0 0)`;
+    cadInternal.style.clipPath = `inset(0 0 0 ${p * 100}%)`;
+    cadLine.style.left = `${p * 100}%`;
+    cadHandle.style.left = `clamp(22px, ${p * 100}%, calc(100% - 22px))`;
+    cadHandle.setAttribute("aria-valuenow", Math.round(p * 100));
+    cadHandle.setAttribute("aria-valuetext", p > .98 ? "Exterior view" : p < .02 ? "Interior view" : `${Math.round(p * 100)}% exterior`);
+    cadHandle.dataset.split = p;
   }
+  function splitFromPointer(e) {
+    const r = cadViews.getBoundingClientRect();
+    setSplit((e.clientX - r.left) / r.width);
+  }
+  for (const el of [cadLine, cadHandle]) {
+    el.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      splitFromPointer(e);
+      const move = (ev) => splitFromPointer(ev);
+      const up = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); };
+      el.addEventListener("pointermove", move);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+    });
+  }
+  cadHandle.addEventListener("keydown", (e) => {
+    const p = parseFloat(cadHandle.dataset.split);
+    const step = e.shiftKey ? .1 : .02;
+    if (e.key === "ArrowLeft") setSplit(p - step);
+    else if (e.key === "ArrowRight") setSplit(p + step);
+    else if (e.key === "Home") setSplit(0);
+    else if (e.key === "End") setSplit(1);
+    else return;
+    e.preventDefault();
+  });
 
   // Manual nudge of the interior model relative to the exterior (metres). Set by the temporary adjuster below.
   const cadAdjust = { x: 0, y: 0, z: 0 };
@@ -775,10 +805,9 @@ footer a:hover {
 
   cadViewer.addEventListener("camera-change", syncInternalCamera);
   cadViewer.addEventListener("load", syncInternalCamera);
-  cadInternal.addEventListener("load", () => { cadLayer.hidden = false; syncInternalCamera(); });
-  cadInternal.addEventListener("error", () => { cadLayer.hidden = true; cadViewer.style.opacity = 1; });
-  cadLayerRange.addEventListener("input", applyLayer);
-  applyLayer();
+  cadInternal.addEventListener("load", () => { cadDivider.hidden = false; syncInternalCamera(); });
+  cadInternal.addEventListener("error", () => { cadDivider.hidden = true; cadViewer.style.clipPath = ""; cadViewer.style.opacity = 1; });
+  setSplit(DIVIDER_START);
 
   /* ---- TEMPORARY placement adjuster (delete this block, or set SHOW_ADJUSTER = false, before publishing) ----
      Drag the sliders (or type a number) to move the INTERIOR model relative to the exterior.
