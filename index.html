@@ -778,9 +778,6 @@ footer a:hover {
     e.preventDefault();
   });
 
-  // Manual nudge of the interior model relative to the exterior (metres). Set by the temporary adjuster below.
-  const cadAdjust = { x: 0, y: 0, z: 0 };
-
   function syncInternalCamera() {
     const orbit = cadViewer.getCameraOrbit?.();
     const target = cadViewer.getCameraTarget?.();
@@ -797,8 +794,7 @@ footer a:hover {
       if (![dx, dy, dz].every(Number.isFinite)) dx = dy = dz = 0;
     }
     cadInternal.cameraOrbit = `${orbit.theta}rad ${orbit.phi}rad ${orbit.radius}m`;
-    // moving the interior model by +n is the same as moving its camera target by -n
-    cadInternal.cameraTarget = `${target.x + dx - cadAdjust.x}m ${target.y + dy - cadAdjust.y}m ${target.z + dz - cadAdjust.z}m`;
+    cadInternal.cameraTarget = `${target.x + dx}m ${target.y + dy}m ${target.z + dz}m`;
     cadInternal.fieldOfView = cadViewer.getFieldOfView?.() + "deg";
     cadInternal.jumpCameraToGoal?.();
   }
@@ -806,13 +802,14 @@ footer a:hover {
   cadViewer.addEventListener("camera-change", syncInternalCamera);
   cadViewer.addEventListener("load", syncInternalCamera);
   const showDivider = () => { cadDivider.hidden = false; if (cadNotice) cadNotice.remove(); syncInternalCamera(); };
+  const SHOW_LOAD_WARNING = true; // red on-screen message if the interior file fails to load; set to false for the final site
   let cadNotice = null;
   const warnInternal = (why) => {
     console.warn("Interior model problem:", why);
-    if (cadNotice || typeof SHOW_ADJUSTER === "undefined" || !SHOW_ADJUSTER) return;
+    if (cadNotice || !SHOW_LOAD_WARNING) return;
     cadNotice = document.createElement("div");
     cadNotice.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:99;max-width:min(92vw,380px);padding:10px 14px;border-radius:10px;background:#7a1010;color:#fff;font:13px/1.4 system-ui,sans-serif";
-    cadNotice.textContent = `Interior model not showing: ${why} (temporary message, goes away with the adjuster).`;
+    cadNotice.textContent = `Interior model not showing: ${why} (temporary message).`;
     document.body.appendChild(cadNotice);
   };
   if (cadInternal.loaded) showDivider();                       // already loaded before this script ran
@@ -823,47 +820,6 @@ footer a:hover {
     warnInternal(`internal.glb failed to load (${e?.detail?.type || "file not found or unreadable"}). Check it is uploaded next to index.html`);
   });
   setSplit(DIVIDER_START);
-
-  /* ---- TEMPORARY placement adjuster (delete this block, or set SHOW_ADJUSTER = false, before publishing) ----
-     Drag the sliders (or type a number) to move the INTERIOR model relative to the exterior.
-     Use the main Exterior/Interior slider to see both at once. Send me the numbers it shows when it looks right. */
-  const SHOW_ADJUSTER = true;
-  if (SHOW_ADJUSTER) {
-    const panel = document.createElement("div");
-    panel.style.cssText = "position:fixed;top:12px;right:12px;z-index:99;width:min(92vw,300px);padding:12px 14px;border-radius:12px;background:#000d;color:#fff;font:13px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px #0006";
-    panel.innerHTML = '<div style="font-weight:700;margin-bottom:8px">Move interior model (m)</div>';
-    const rows = [["x", "X  left / right"], ["y", "Y  up / down"], ["z", "Z  front / back"]];
-    const inputs = {};
-    const out = document.createElement("div");
-    out.style.cssText = "margin-top:8px;font:12px/1.4 monospace;color:#9fe3a8";
-    const update = () => {
-      out.textContent = `x ${cadAdjust.x.toFixed(3)}  y ${cadAdjust.y.toFixed(3)}  z ${cadAdjust.z.toFixed(3)}`;
-      syncInternalCamera();
-    };
-    rows.forEach(([k, label]) => {
-      const row = document.createElement("label");
-      row.style.cssText = "display:grid;grid-template-columns:92px 1fr 64px;gap:8px;align-items:center;margin:4px 0";
-      const range = Object.assign(document.createElement("input"), { type: "range", min: -0.6, max: 0.6, step: 0.005, value: 0 });
-      const num = Object.assign(document.createElement("input"), { type: "number", min: -2, max: 2, step: 0.005, value: 0 });
-      num.style.cssText = "width:64px;padding:2px 4px;border-radius:6px;border:0";
-      row.append(Object.assign(document.createElement("span"), { textContent: label }), range, num);
-      const set = (v) => { const n = parseFloat(v); cadAdjust[k] = Number.isFinite(n) ? n : 0; range.value = cadAdjust[k]; num.value = cadAdjust[k]; update(); };
-      range.addEventListener("input", () => set(range.value));
-      num.addEventListener("input", () => set(num.value));
-      inputs[k] = set;
-      panel.append(row);
-    });
-    const btns = document.createElement("div");
-    btns.style.cssText = "display:flex;gap:8px;margin-top:8px";
-    const mk = (t, fn) => { const b = Object.assign(document.createElement("button"), { type: "button", textContent: t }); b.style.cssText = "flex:1;padding:6px;border-radius:8px;border:0;cursor:pointer;font-weight:600"; b.addEventListener("click", fn); return b; };
-    btns.append(
-      mk("Reset", () => { ["x", "y", "z"].forEach((k) => inputs[k](0)); }),
-      mk("Copy", () => navigator.clipboard?.writeText(out.textContent).catch(() => {}))
-    );
-    panel.append(btns, out);
-    document.body.appendChild(panel);
-    update();
-  }
 
   /* ---- Calibration helper: open the page with #calibrate on the end of the URL ----
      Click the centre of a component and the 3D point appears bottom-left (and is copied to
