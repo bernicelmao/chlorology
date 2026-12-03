@@ -500,11 +500,11 @@ footer a:hover {
 <p class="lead">Our photobioreactor uses Chlorella microalgae, kept growing by solar-powered LEDs, to take pollutants out of city air and give back clean oxygen.</p>
 <h3>Core components</h3>
 <ul class="product-components" role="list">
-  <li><button type="button" class="cad-component" data-part="algae" data-position="0.63m -0.3m 0m" aria-controls="cad-viewer cad-info" aria-pressed="false">Biomass Collection Chamber</button></li>
-  <li><button type="button" class="cad-component" data-part="photobioreactor" data-position="0.5m 1.7m 0m" aria-controls="cad-viewer cad-info" aria-pressed="false">Photobioreactor</button></li>
-  <li><button type="button" class="cad-component" data-part="topLight" data-position="0.6m 3.1m 0m" aria-controls="cad-viewer cad-info" aria-pressed="false">Reflective Surface and LED Lighting</button></li>
-  <li><button type="button" class="cad-component" data-part="phRegulator" data-position="-1m 0.2m 0m" aria-controls="cad-viewer cad-info" aria-pressed="false">pH Regulator</button></li>
-  <li><button type="button" class="cad-component" data-part="solarPanel" data-position="-0.55m 3.8m 0.95m" aria-controls="cad-viewer cad-info" aria-pressed="false">Solar Panel</button></li>
+  <li><button type="button" class="cad-component" data-part="algae" data-position="0m 0.9m 0m" aria-controls="cad-viewer cad-info" aria-pressed="false">Biomass Collection Chamber</button></li>
+  <li><button type="button" class="cad-component" data-part="photobioreactor" data-position="0m 1.75m 0m" aria-controls="cad-viewer cad-info" aria-pressed="false">Photobioreactor</button></li>
+  <li><button type="button" class="cad-component" data-part="topLight" data-position="0m 2.85m 0m" aria-controls="cad-viewer cad-info" aria-pressed="false">Reflective Surface and LED Lighting</button></li>
+  <li><button type="button" class="cad-component" data-part="phRegulator" data-position="0.05m 1.35m 0.05m" aria-controls="cad-viewer cad-info" aria-pressed="false">pH Regulator</button></li>
+  <li><button type="button" class="cad-component" data-part="solarPanel" data-position="0m 3.31m 0m" aria-controls="cad-viewer cad-info" aria-pressed="false">Solar Panel</button></li>
 </ul>
 </div>
 <div class="cad-stage">
@@ -710,6 +710,20 @@ footer a:hover {
   const cadInfoTitle = document.getElementById("cad-info-title");
   const cadInfoText = document.getElementById("cad-info-text");
   const cadStatus = document.getElementById("cad-status");
+  // Component positions are measured in the GLB files (height = model Z). The model's bounding-box
+  // centre is at (0, 1.6825, 0) in these coordinates; if model-viewer places it elsewhere, shift to match.
+  const MODEL_CENTRE = { x: 0, y: 1.6825, z: 0 };
+  function sceneShift() {
+    const c = cadViewer.getBoundingBoxCenter?.();
+    if (!c || ![c.x, c.y, c.z].every(Number.isFinite)) return { x: 0, y: 0, z: 0 };
+    return { x: c.x - MODEL_CENTRE.x, y: c.y - MODEL_CENTRE.y, z: c.z - MODEL_CENTRE.z };
+  }
+  function targetFor(button) {
+    const [x, y, z] = button.dataset.position.split(/\s+/).map(parseFloat);
+    const d = sceneShift();
+    const r = (n) => Math.round(n * 1000) / 1000;
+    return `${r(x + d.x)}m ${r(y + d.y)}m ${r(z + d.z)}m`;
+  }
   const overviewOrbit = cadViewer.getAttribute("camera-orbit");
   const overviewTarget = cadViewer.getAttribute("camera-target");
 
@@ -751,6 +765,30 @@ footer a:hover {
   cadLayerRange.addEventListener("input", applyLayer);
   applyLayer();
 
+  /* ---- Calibration helper: open the page with #calibrate on the end of the URL ----
+     Click the centre of a component and the 3D point appears bottom-left (and is copied to
+     the clipboard). Paste it into that component's data-position. Remove this block when done. */
+  if (location.hash === "#calibrate") {
+    cadViewer.inert = false;
+    cadReveal.hidden = true;
+    const box = document.createElement("div");
+    box.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:99;max-width:min(92vw,420px);padding:10px 14px;border-radius:10px;background:#000c;color:#fff;font:14px/1.5 monospace;white-space:pre-wrap";
+    box.textContent = "Calibration mode: click the centre of a component";
+    document.body.appendChild(box);
+    cadViewer.addEventListener("click", (e) => {
+      const hit = cadViewer.positionAndNormalFromPoint?.(e.clientX, e.clientY);
+      if (!hit) { box.textContent = "No surface under that click, try the component itself"; return; }
+      const f = (n) => (Math.round(n * 100) / 100) + "m";
+      const d = sceneShift();
+      const x = hit.position.x - d.x, y = hit.position.y - d.y, z = hit.position.z - d.z;
+      const full = `${f(x)} ${f(y)} ${f(z)}`;
+      const onAxis = `${f(x)} ${f(y)} 0m`;
+      box.textContent = `data-position="${full}"\nOn-axis version (z = 0): "${onAxis}"`;
+      navigator.clipboard?.writeText(full).catch(() => {});
+      console.log("data-position:", full);
+    });
+  }
+
   function revealCadViewer() {
     cadViewer.inert = false;
     cadReveal.hidden = true;
@@ -773,7 +811,7 @@ footer a:hover {
       cadStatus.textContent = `${part.title}. ${part.text}`;
 
       const orbit = cadViewer.getCameraOrbit?.();
-      cadViewer.setAttribute("camera-target", button.dataset.position);
+      cadViewer.setAttribute("camera-target", targetFor(button));
       cadViewer.setAttribute("camera-orbit", orbit ? `${orbit.theta}rad ${orbit.phi}rad 90%` : "0deg 90deg 90%");
 
       cadComponents.forEach((component) => {
