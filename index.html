@@ -535,7 +535,7 @@ footer a:hover {
     exposure="0.8">
 
   </model-viewer>
-  <div class="cad-divider" id="cad-divider" hidden>
+  <div class="cad-divider" id="cad-divider">
     <span class="cad-tag cad-tag-left">Interior</span>
     <span class="cad-tag cad-tag-right">Exterior</span>
     <div class="cad-line" id="cad-line"></div>
@@ -736,7 +736,7 @@ footer a:hover {
   const cadLine = document.getElementById("cad-line");
   const cadHandle = document.getElementById("cad-handle");
   const cadViews = cadViewer.parentElement;
-  const DIVIDER_START = 1;   // 1 = all exterior (line at the right edge), 0 = all interior, 0.5 = half and half
+  const DIVIDER_START = 0.5; // 1 = all exterior (line at the right edge), 0 = all interior, 0.5 = half and half
 
   // Left of the line shows the exterior, right of the line shows the interior (a split view, no fading).
   function setSplit(p) {
@@ -805,8 +805,23 @@ footer a:hover {
 
   cadViewer.addEventListener("camera-change", syncInternalCamera);
   cadViewer.addEventListener("load", syncInternalCamera);
-  cadInternal.addEventListener("load", () => { cadDivider.hidden = false; syncInternalCamera(); });
-  cadInternal.addEventListener("error", () => { cadDivider.hidden = true; cadViewer.style.clipPath = ""; cadViewer.style.opacity = 1; });
+  const showDivider = () => { cadDivider.hidden = false; if (cadNotice) cadNotice.remove(); syncInternalCamera(); };
+  let cadNotice = null;
+  const warnInternal = (why) => {
+    console.warn("Interior model problem:", why);
+    if (cadNotice || typeof SHOW_ADJUSTER === "undefined" || !SHOW_ADJUSTER) return;
+    cadNotice = document.createElement("div");
+    cadNotice.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:99;max-width:min(92vw,380px);padding:10px 14px;border-radius:10px;background:#7a1010;color:#fff;font:13px/1.4 system-ui,sans-serif";
+    cadNotice.textContent = `Interior model not showing: ${why} (temporary message, goes away with the adjuster).`;
+    document.body.appendChild(cadNotice);
+  };
+  if (cadInternal.loaded) showDivider();                       // already loaded before this script ran
+  cadInternal.addEventListener("load", showDivider);
+  setTimeout(() => { if (!cadInternal.loaded) warnInternal("internal.glb has not loaded after 10 seconds. Check it is uploaded next to index.html and the name matches exactly"); }, 10000);
+  cadInternal.addEventListener("error", (e) => {
+    cadDivider.hidden = true; cadViewer.style.clipPath = ""; cadViewer.style.opacity = 1;
+    warnInternal(`internal.glb failed to load (${e?.detail?.type || "file not found or unreadable"}). Check it is uploaded next to index.html`);
+  });
   setSplit(DIVIDER_START);
 
   /* ---- TEMPORARY placement adjuster (delete this block, or set SHOW_ADJUSTER = false, before publishing) ----
