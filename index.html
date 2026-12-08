@@ -386,11 +386,66 @@ footer a:hover {
   font-size: var(--section-heading-size);
   margin: 0;
 }
-#why-us .card h3 {
-  font-size: 1.3rem;
+#why-us,
+#pollution-map-section {
+  text-align: center;
+  padding-block: 80px;
 }
-#why-us .card p {
-  font-size: 1.1rem;
+#why-us-title,
+#pollution-map-heading {
+  font-size: clamp(2rem, 4.5vw, 2.75rem);
+  margin-bottom: 18px;
+}
+#why-us .why-us-lead,
+#pollution-map-section .section-lead-centered {
+  max-width: 720px;
+  margin: 0 auto 40px;
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  line-height: 1.65;
+  color: var(--muted);
+}
+#pollution-map-section {
+  border-bottom: 1px solid var(--border);
+}
+#pollution-map-section .pollution-map-panel {
+  text-align: left;
+  margin-top: 0;
+}
+.why-us-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 960px;
+  margin: 0 auto;
+  align-items: center;
+}
+.why-us-metric {
+  padding: 12px 24px;
+}
+.why-us-metric + .why-us-metric {
+  border-left: 1px solid var(--border);
+}
+.why-us-num {
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1.08;
+  margin-bottom: 10px;
+}
+.why-us-label {
+  font-size: clamp(1rem, 1.8vw, 1.2rem);
+  font-weight: 700;
+  color: var(--text);
+}
+@media (max-width: 700px) {
+  .why-us-metrics {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .why-us-metric + .why-us-metric {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    padding-top: 28px;
+  }
 }
 .product-video-frame {
   display: grid;
@@ -680,7 +735,7 @@ footer a:hover {
 <img class="hero-logo" src="./logo.png" alt="Chlorology">
 <p class="eyebrow">Energy &amp; Environment · Conrad Challenge</p>
 <h1>Powered by Algae.</h1>
-<p class="lead">Dense city streets trap nitrogen dioxide and particulate matter, putting residents, especially people with asthma, at risk. We are building a solar-powered photobioreactor that cleans the air where people actually breathe it.</p>
+<p class="lead">Dense city streets trap nitrogen dioxide and carbon dioxide at pedestrian breathing height. Bio-Lamp Hub v3.0 integrates a 100 L <em>Chlorella vulgaris</em> photobioreactor into a solar-assisted street lamp to scrub roadside air where people actually breathe it.</p>
 <div class="hero-actions">
   <a class="btn" href="#product">See how it works</a>
   <a class="btn alt" href="#Target">Our Target &amp; Stats</a>
@@ -758,8 +813,8 @@ footer a:hover {
 
   </model-viewer>
   <div class="cad-divider" id="cad-divider">
-    <span class="cad-tag cad-tag-left">Exterior</span>
-    <span class="cad-tag cad-tag-right">Interior</span>
+    <span class="cad-tag cad-tag-left">Interior</span>
+    <span class="cad-tag cad-tag-right">Exterior</span>
     <div class="cad-line" id="cad-line"></div>
     <div class="cad-handle" id="cad-handle" role="slider" tabindex="0" aria-orientation="horizontal"
          aria-label="Drag to switch between the interior and exterior views" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
@@ -821,11 +876,21 @@ footer a:hover {
 </div>
 </section>
 <section id="why-us" aria-labelledby="why-us-title">
-<h2 id="why-us-title">Why us?</h2>
-<div class="grid">
-<div class="card"><h3>Self-powered &amp; efficient</h3><p>Solar-assisted power with a 246 kWh/yr low-duty profile—7.2% lower energy draw than a standard UK municipal LED street lamp.</p></div>
-<div class="card"><h3>Winter-hardened</h3><p>Double-wall UV polycarbonate insulation and a 25 W thermostatic heater protect <em>Chlorella vulgaris</em> during UK cold snaps (&lt;12–15 °C).</p></div>
-<div class="card"><h3>Zero pavement clutter</h3><p>Fits inside a 3–4 m post-top street lamp with a flush underground canister hatch for sub-3-minute servicing.</p></div>
+<h2 id="why-us-title">Why Chlorology</h2>
+<p class="why-us-lead">Solar-assisted <em>Chlorella vulgaris</em> photobioreactor technology integrates directly into existing street-lamp architecture to scrub roadside NO₂ at breathing height without cluttering narrow city pavements.</p>
+<div class="why-us-metrics">
+  <div class="why-us-metric">
+    <div class="why-us-num">78.8%</div>
+    <div class="why-us-label">Solar Power Offset</div>
+  </div>
+  <div class="why-us-metric">
+    <div class="why-us-num">&lt;0.1 m²</div>
+    <div class="why-us-label">Ground Footprint</div>
+  </div>
+  <div class="why-us-metric">
+    <div class="why-us-num">50–80%</div>
+    <div class="why-us-label">NO₂ Capture Rate</div>
+  </div>
 </div>
 </section>
 <section id="product-video" aria-labelledby="product-video-title">
@@ -868,11 +933,26 @@ footer a:hover {
   </article>
 </div>
 
-<div class="pollution-map-panel" aria-labelledby="pollution-map-title">
+<div class="target-audience-grid">
+  <div class="card">
+    <h3>Who we serve</h3>
+    <p>UK local councils managing polluted, space-constrained corridors—such as <strong>Bristol</strong>, <strong>Croydon &amp; London boroughs</strong>, and <strong>Oxford City</strong>—alongside science parks and commercial estates seeking grant-eligible clean-air hardware.</p>
+  </div>
+  <div class="card">
+    <h3>First pilots &amp; ecosystem</h3>
+    <p>Designed for busy pedestrian streets, school routes, and bus stops (such as St Clement’s in Oxford and Bristol’s CAZ), partnering with street-lighting contractors and local bio-fertilizer off-takers.</p>
+  </div>
+</div>
+
+</section>
+
+<section id="pollution-map-section" aria-labelledby="pollution-map-heading">
+<h2 id="pollution-map-heading">Explore Pollution Hotspots &amp; Monitoring Areas</h2>
+<p class="section-lead-centered">Inspect UK-wide nitrogen dioxide (NO₂) concentration zones and street-level pilot corridors—or search any UK city, street, or postcode.</p>
+<div class="pollution-map-panel">
   <div class="pollution-map-top">
     <div>
       <span class="stat-badge">Interactive Area Map</span>
-      <h3 id="pollution-map-title" style="margin-top:4px">Explore Pollution Hotspots &amp; Monitoring Areas</h3>
     </div>
     <form class="pollution-search-form" id="pollution-search-form">
       <label for="pollution-search-input" class="cad-status">Search a UK city, street, or postcode</label>
@@ -909,17 +989,6 @@ footer a:hover {
       <span class="legend-item"><span class="legend-zone"></span> Shaded UK &amp; corridor zones</span>
     </div>
     <span id="map-status-text">Showing UK-wide NO₂ color zones &amp; pilot corridor hotspots — zoom in or search any UK place.</span>
-  </div>
-</div>
-
-<div class="target-audience-grid">
-  <div class="card">
-    <h3>Who we serve</h3>
-    <p>UK local councils managing polluted, space-constrained corridors—such as <strong>Bristol</strong>, <strong>Croydon &amp; London boroughs</strong>, and <strong>Oxford City</strong>—alongside science parks and commercial estates seeking grant-eligible clean-air hardware.</p>
-  </div>
-  <div class="card">
-    <h3>First pilots &amp; ecosystem</h3>
-    <p>Designed for busy pedestrian streets, school routes, and bus stops (such as St Clement’s in Oxford and Bristol’s CAZ), partnering with street-lighting contractors and local bio-fertilizer off-takers.</p>
   </div>
 </div>
 </section>
@@ -981,7 +1050,7 @@ footer a:hover {
     text: "The chamber collects harvested Chlorella vulgaris biomass via gravity drain and a quick-disconnect valve into removable underground canisters under a flush sidewalk hatch, ready to be collected and used as a nutrient-rich bio-fertilizer containing nitrogen, phosphorus, and amino acids to support crop growth."
   },
   photobioreactor: {
-    title: "Photobioreactor",
+    title: "Photobioreactor (100 L Column)",
     text: "The photobioreactor houses Chlorella vulgaris in BG-11 medium inside a 4 m double-walled UV-blocking polycarbonate column (206 mm ID) which uses a ceramic fine-bubble air sparger to dissolve street-level Nitrogen Dioxide and Carbon Dioxide with internal 430 nm and 660 nm LEDs to maximize photosynthesis."
   },
   topLight: {
@@ -993,7 +1062,7 @@ footer a:hover {
     text: "This system monitors culture acidity (pH 7.8–8.2), optical density (OD680), and temperature with inline probes, dosing sodium bicarbonate (NaHCO3) buffer to balance pH and activating a 25 W thermostatic heater during cold temperatures (<12–15 °C) to protect algal activity."
   },
   solarPanel: {
-    title: "Solar Panel",
+    title: "Solar Panel (150 W–300 W)",
     text: "A top-mounted solar panel (142.5–157.5 kWh/yr at 150 W; up to 78.8% typical load offset at 300 W) pairs with a charge controller and 12 V LiFePO4 battery for off-grid operation with optional grid backup and duty-cycling through low-light UK winter months."
   }
 };
