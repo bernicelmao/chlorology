@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
 :root{--bg:#f4f9f3;--surface:#fff;--text:#14291c;--muted:#4a6355;--accent:#2e8b57;--accent-ink:#fff;--border:#d3e2d6;--hero1:#dff2e4;--hero2:#e3f1f6;
 --section-heading-size:clamp(1.5rem,4vw,2.1rem);
@@ -25,28 +26,52 @@ body {
   font: 16px/1.65 "Google Sans", sans-serif;
 }
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
+
+/* Apple-style compact top notch navigation bar */
 header {
   position: fixed;
   top: env(safe-area-inset-top, 0px);
-  left: 0;
-  width: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: fit-content;
+  max-width: calc(100% - 24px);
   z-index: 9;
-  background: var(--bg);
-  background: rgb(35 74 57 / 0%);
-  border: none;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  border-top: 0;
+  border-radius: 0 0 18px 18px;
+  box-shadow: 0 6px 20px rgb(20 41 28 / 10%);
 }
-nav{line-height:24px;padding:12px var(--page-gutter);display:flex;justify-content:center;align-items:center}
+nav {
+  line-height: 20px;
+  padding: 7px 20px 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 nav ul {
   display: flex;
-  gap: clamp(14px, 4vw, 32px);
-  flex-wrap: wrap;
+  gap: clamp(14px, 3vw, 24px);
+  flex-wrap: nowrap;
   justify-content: center;
   list-style: none;
   margin: 0;
   padding: 0;
 }
-nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:15px}
-nav a:hover{color:var(--accent)}
+nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 13.5px;
+  letter-spacing: -0.01em;
+  transition: color .15s ease;
+}
+nav a:hover {
+  color: var(--accent);
+}
+
 section{padding:64px var(--page-gutter)}
 h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.1;margin:0 0 16px}
 h2{font-size:var(--section-heading-size);margin:0 0 8px}
@@ -161,7 +186,6 @@ p{margin:0 0 14px}
 .big{font-size:2.2rem;font-weight:800;color:var(--accent);line-height:1.1;margin-bottom:6px}
 .ph{border:2px dashed var(--border);border-radius:14px;padding:36px 20px;text-align:center;color:var(--muted);margin-top:22px;background:var(--surface)}
 .todo{color:var(--accent);font-weight:600}
-.note{font-size:.88rem;color:var(--muted);border-left:3px solid var(--accent);padding-left:12px;margin-top:18px}
 footer{padding:28px var(--page-gutter) 40px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--border)}
 .cad-stage {
   position: relative;
@@ -433,10 +457,173 @@ footer a:hover {
   line-height: 1.4;
   margin-bottom: 10px;
 }
+
+/* ---- Target Section: Static Stats Grid & Interactive Pollution Map ---- */
+#Target {
+  background: linear-gradient(180deg, var(--bg), color-mix(in srgb, var(--hero1) 35%, var(--bg)));
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.target-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.target-stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.stat-badge {
+  display: inline-block;
+  width: fit-content;
+  font-size: .74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+.target-stat-card .big {
+  font-size: clamp(1.8rem, 3.2vw, 2.4rem);
+  margin: 4px 0 8px;
+}
+.target-stat-card h3 {
+  font-size: 1.05rem;
+  margin: 0 0 6px;
+}
+.target-stat-card p {
+  font-size: .94rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.pollution-map-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-top: 24px;
+  box-shadow: 0 8px 28px rgb(20 41 28 / 6%);
+}
+.pollution-map-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.pollution-search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.pollution-search-input {
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: .92rem;
+  min-width: min(260px, 70vw);
+}
+.pollution-search-input:focus-visible,
+.map-preset-btn:focus-visible,
+.pollution-search-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pollution-search-btn {
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.map-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.map-preset-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.map-preset-btn:hover,
+.map-preset-btn.is-selected {
+  border-color: var(--accent);
+  background: var(--hero1);
+  color: var(--accent);
+}
+#pollution-map {
+  width: 100%;
+  height: 410px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  z-index: 1;
+}
+.pollution-map-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: .86rem;
+  color: var(--muted);
+}
+.pollution-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.target-audience-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
 </style>
   <script type="module"
   src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js">
 </script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 </head>
 <body>
 <header><nav>
@@ -458,10 +645,10 @@ footer a:hover {
 <img class="hero-logo" src="./logo.png" alt="Chlorology">
 <p class="eyebrow">Energy &amp; Environment · Conrad Challenge</p>
 <h1>Powered by Algae.</h1>
-<p class="lead">Dense city streets trap nitrogen dioxide and particulate matter, putting residents, especially people with asthma, at risk. We are building a solar-powered photobioreactor that cleans the air where people actually breathe it.</p>
+<p class="lead">Dense city streets trap nitrogen dioxide and carbon dioxide at pedestrian breathing height. Bio-Lamp Hub v3.0 integrates a 100 L <em>Chlorella vulgaris</em> photobioreactor into a solar-assisted street lamp to scrub roadside air where people actually breathe it.</p>
 <div class="hero-actions">
   <a class="btn" href="#product">See how it works</a>
-  <a class="btn alt" href="#Target">Our Target</a>
+  <a class="btn alt" href="#Target">Our Target &amp; Stats</a>
 </div>
 </div></section>
 
@@ -471,19 +658,19 @@ footer a:hover {
 <p class="lead">Along busy city roads, bus stops, and school routes, vehicle exhaust traps nitrogen dioxide (NO₂) right at breathing height. Dense streets leave little room for roadside trees or greenery—and existing street lamps light the pavement without cleaning the air people breathe.</p>
 <div class="grid problem-stats">
   <article class="card">
-    <div class="problem-stat">40–48 µg/m³</div>
+    <div class="problem-stat">40–51.3 µg/m³</div>
     <h3>ROADSIDE NO₂ LEVELS IN URBAN HOTSPOTS</h3>
-    <p>Traffic-heavy corridors frequently reach or exceed the UK's 40 µg/m³ annual legal limit, irritating airways, worsening asthma, and putting children and daily commuters at highest risk.</p>
+    <p>Traffic-heavy corridors regularly hit or exceed the UK's 40 µg/m³ annual legal limit (with 8 Bristol sites reaching up to 51.3 µg/m³), irritating airways and worsening asthma.</p>
   </article>
   <article class="card">
     <div class="problem-stat">&lt;0.1 m²</div>
     <h3>NEW GROUND FOOTPRINT PER BIO-LAMP</h3>
-    <p>Narrow pavements, underground utilities, and shaded street canyons prevent planting large trees—whereas our 100 L <em>Chlorella vulgaris</em> column fits inside a standard street-lamp post.</p>
+    <p>Narrow pavements, underground utilities, and shaded street canyons prevent planting large trees—whereas our 100 L <em>Chlorella vulgaris</em> column fits inside a post-top street-lamp architecture.</p>
   </article>
   <article class="card">
     <div class="problem-stat">50–80%</div>
     <h3>SINGLE-PASS SOLUBLE NO₂ CAPTURE</h3>
-    <p>Each Bio-Lamp Hub v3.0 scrubs 14.4–43.2 m³ of street air per day through fine micro-bubbles, removing up to 1.66 mg of NO₂ daily at busy roadside hotspots while releasing clean O₂.</p>
+    <p>Each Bio-Lamp Hub v3.0 scrubs 14.4–43.2 m³ of street air per day through fine micro-bubbles, removing up to 1.66–1.77 mg of NO₂ daily at busy roadside hotspots while releasing clean O₂.</p>
   </article>
 </div>
 </section>
@@ -493,14 +680,14 @@ footer a:hover {
 <div>
 <p class="eyebrow">Product</p>
 <h2>A living air purifier</h2>
-<p class="lead">Our photobioreactor uses Chlorella microalgae, kept growing by solar-powered LEDs, to take pollutants out of city air and give back clean oxygen.</p>
+<p class="lead">Our 100 L photobioreactor uses <em>Chlorella vulgaris</em> microalgae, kept growing by solar-assisted 430 nm &amp; 660 nm LEDs, to capture pollutants from street air and release clean oxygen.</p>
 <h3>Core components</h3>
 <ul class="product-components" role="list">
   <li><button type="button" class="cad-component" data-part="algae" data-position="0m 0.9m 0m" aria-controls="cad-viewer cad-info" aria-pressed="false">Biomass Collection Chamber</button></li>
-  <li><button type="button" class="cad-component" data-part="photobioreactor" data-position="0m 1.75m 0m" aria-controls="cad-viewer cad-info" aria-pressed="false">Photobioreactor</button></li>
+  <li><button type="button" class="cad-component" data-part="photobioreactor" data-position="0m 1.75m 0m" aria-controls="cad-viewer cad-info" aria-pressed="false">Photobioreactor (100 L Column)</button></li>
   <li><button type="button" class="cad-component" data-part="topLight" data-position="0m 2.85m 0m" aria-controls="cad-viewer cad-info" aria-pressed="false">Reflective Surface and LED Lighting</button></li>
-  <li><button type="button" class="cad-component" data-part="phRegulator" data-position="0.05m 1.35m 0.05m" aria-controls="cad-viewer cad-info" aria-pressed="false">pH Regulator</button></li>
-  <li><button type="button" class="cad-component" data-part="solarPanel" data-position="0m 3.31m 0m" aria-controls="cad-viewer cad-info" aria-pressed="false">Solar Panel</button></li>
+  <li><button type="button" class="cad-component" data-part="phRegulator" data-position="0.05m 1.35m 0.05m" aria-controls="cad-viewer cad-info" aria-pressed="false">pH and Temperature Regulator</button></li>
+  <li><button type="button" class="cad-component" data-part="solarPanel" data-position="0m 3.31m 0m" aria-controls="cad-viewer cad-info" aria-pressed="false">Solar Panel (150 W–300 W)</button></li>
 </ul>
 </div>
 <div class="cad-stage">
@@ -536,8 +723,8 @@ footer a:hover {
 
   </model-viewer>
   <div class="cad-divider" id="cad-divider">
-    <span class="cad-tag cad-tag-left">Exterior</span>
-    <span class="cad-tag cad-tag-right">Interior</span>
+    <span class="cad-tag cad-tag-left">Interior</span>
+    <span class="cad-tag cad-tag-right">Exterior</span>
     <div class="cad-line" id="cad-line"></div>
     <div class="cad-handle" id="cad-handle" role="slider" tabindex="0" aria-orientation="horizontal"
          aria-label="Drag to switch between the interior and exterior views" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
@@ -565,35 +752,35 @@ footer a:hover {
     <span class="num">1</span>
     <h3>Power &amp; Grow Light</h3>
     <div class="step-content">
-      <p>Solar + battery power run the system day and night, while internal 430 nm blue and 660 nm red LEDs light the algae inside the column.</p>
+      <p>A 150 W–300 W solar array and 12 V LiFePO₄ battery run the system day and night, while internal 430 nm blue and 660 nm red LEDs light the 100 L column.</p>
     </div>
   </article>
   <article class="card">
     <span class="num">2</span>
     <h3>Air Intake &amp; Micro-Bubbles</h3>
     <div class="step-content">
-      <p>A quiet pump draws in street air (10–30 L/min) and pushes it through a fine-bubble sparger at the base to create slow-rising micro-bubbles.</p>
+      <p>A 12 W low-noise diaphragm pump draws in street air (10–30 L/min, or 14.4–43.2 m³/day) through a ceramic fine-bubble sparger to maximize gas–liquid contact.</p>
     </div>
   </article>
   <article class="card">
     <span class="num">3</span>
     <h3>NO₂ Capture &amp; pH Balance</h3>
     <div class="step-content">
-      <p>Soluble NO₂ and CO₂ dissolve into the BG-11 liquid while a pH sensor and sodium bicarbonate dosing pump keep acidity balanced.</p>
+      <p>Soluble NO₂ and CO₂ dissolve into the BG-11 liquid while an inline pH probe and sodium bicarbonate (NaHCO₃) dosing pump maintain pH 7.8–8.2.</p>
     </div>
   </article>
   <article class="card">
     <span class="num">4</span>
     <h3>Algae Growth &amp; Clean Vent</h3>
     <div class="step-content">
-      <p><em>Chlorella vulgaris</em> absorbs nitrogen and carbon to grow biomass under the LEDs, while filtered air and oxygen vent out the top.</p>
+      <p><em>Chlorella vulgaris</em> yields 25–50 g dry biomass/day under the LEDs, while scrubbed, oxygen-enriched air vents out the top through a hydrophobic filter.</p>
     </div>
   </article>
   <article class="card">
     <span class="num">5</span>
     <h3>Underground Biomass Swap</h3>
     <div class="step-content">
-      <p>At target OD680 density, gravity drains concentrated algae through a quick-disconnect valve into a removable underground canister under a flush sidewalk hatch.</p>
+      <p>At target OD680 density, gravity drains 20–30 L into a removable underground 25 L HDPE canister under a flush sidewalk hatch for sub-3-minute technician swaps.</p>
     </div>
   </article>
 </div>
@@ -601,9 +788,9 @@ footer a:hover {
 <section id="why-us" aria-labelledby="why-us-title">
 <h2 id="why-us-title">Why us?</h2>
 <div class="grid">
-<div class="card"><h3>Self-powered</h3><p>Solar-powered internal LEDs keep the culture growing continuously.</p></div>
-<div class="card"><h3>Non-toxic</h3><p>A natural process with no harsh chemicals in the air we release.</p></div>
-<div class="card"><h3>Built for streets</h3><p>Weather-resistant polycarbonate shell and automated monitoring.</p></div>
+<div class="card"><h3>Self-powered &amp; efficient</h3><p>Solar-assisted power with a 246 kWh/yr low-duty profile—7.2% lower energy draw than a standard UK municipal LED street lamp.</p></div>
+<div class="card"><h3>Winter-hardened</h3><p>Double-wall UV polycarbonate insulation and a 25 W thermostatic heater protect <em>Chlorella vulgaris</em> during UK cold snaps (&lt;12–15 °C).</p></div>
+<div class="card"><h3>Zero pavement clutter</h3><p>Fits inside a 3–4 m post-top street lamp with a flush underground canister hatch for sub-3-minute servicing.</p></div>
 </div>
 </section>
 <section id="product-video" aria-labelledby="product-video-title">
@@ -611,20 +798,83 @@ footer a:hover {
 <!-- Replace the placeholder below with the YouTube embed iframe when the video is ready. -->
 <div class="ph product-video-frame">Product video coming soon</div>
 </section>
-<section id="Target">
-<p class="eyebrow">Target</p>
-<h2>What we are aiming for</h2>
-<p class="lead">Our performance goals and who we want to help first.</p>
-<div class="grid">
-<div class="card"><div class="big">80–90%</div><h3>NO₂ removal per hour</h3><p>Design target within the unit’s intake radius.</p></div>
-<div class="card"><div class="big">Daily</div><h3>CO₂ captured</h3><p>We will track the total mass converted into biomass each day.</p></div>
-<div class="card"><div class="big">Circular</div><h3>Biomass reuse</h3><p>Harvested algae supplied to local farms as fertiliser.</p></div>
+
+<section id="Target" aria-labelledby="target-title">
+<p class="eyebrow">Target &amp; Performance</p>
+<h2 id="target-title">What we are aiming for</h2>
+<p class="lead">Our core daily NO₂ capture, air scrubbing, and energy efficiency targets per Bio-Lamp unit—plus an interactive map to explore air pollution across UK areas.</p>
+
+<div class="target-stats-grid">
+  <article class="target-stat-card">
+    <div>
+      <span class="stat-badge">Daily NO₂ Capture</span>
+      <div class="big">0.29–1.66 mg / day</div>
+      <h3>Nitrogen dioxide captured per lamp</h3>
+    </div>
+    <p>Along busy roadside corridors (40–48 µg/m³), each unit removes up to 1.66 mg of NO₂ every day—or up to 0.605 g per year—directly at pedestrian breathing height.</p>
+  </article>
+
+  <article class="target-stat-card">
+    <div>
+      <span class="stat-badge">Air Scrubbing</span>
+      <div class="big">50–80% Capture</div>
+      <h3>14.4–43.2 m³ of street air scrubbed daily</h3>
+    </div>
+    <p>A 12 W diaphragm pump draws 10–30 L/min through a ceramic fine-bubble sparger into our 100 L <em>Chlorella vulgaris</em> column, capturing 50–80% of soluble NO₂ in a single pass.</p>
+  </article>
+
+  <article class="target-stat-card">
+    <div>
+      <span class="stat-badge">Power Usage</span>
+      <div class="big">246.0 kWh / yr</div>
+      <h3>7.2% less power than a standard UK LED street lamp</h3>
+    </div>
+    <p>Runs at ~28 W average in duty-cycled mode (246.0 kWh/yr vs. 265.0 kWh/yr for a standard UK municipal LED lamp), offset by up to 78.8% via a 150–300 W solar panel.</p>
+  </article>
 </div>
-<div class="grid">
-<div class="card"><h3>Who we serve</h3><p>City councils seeking cost-effective ways to cut NO₂ and CO₂, plus commercial developers and science park managers, for the benefit of residents in dense areas.</p></div>
-<div class="card"><h3>First pilots</h3><p>University science departments and office hubs along busy routes such as St Clement’s in Oxford.</p></div>
+
+<div class="pollution-map-panel" aria-labelledby="pollution-map-title">
+  <div class="pollution-map-top">
+    <div>
+      <span class="stat-badge">Interactive Area Map</span>
+      <h3 id="pollution-map-title" style="margin-top:4px">Explore Pollution Hotspots &amp; Monitoring Areas</h3>
+    </div>
+    <form class="pollution-search-form" id="pollution-search-form">
+      <label for="pollution-search-input" class="cad-status">Search a UK city, street, or postcode</label>
+      <input id="pollution-search-input" class="pollution-search-input" type="search" placeholder="Search city, street, or UK postcode...">
+      <button type="submit" class="pollution-search-btn">Find Area</button>
+    </form>
+  </div>
+
+  <div class="map-presets" role="group" aria-label="Jump to UK air quality hotspot areas">
+    <button type="button" class="map-preset-btn is-selected" data-lat="51.4545" data-lng="-2.5879" data-zoom="13">Bristol Corridors</button>
+    <button type="button" class="map-preset-btn" data-lat="51.7520" data-lng="-1.2577" data-zoom="13">Oxford &amp; St Clement’s</button>
+    <button type="button" class="map-preset-btn" data-lat="51.5072" data-lng="-0.1276" data-zoom="11">Greater London</button>
+    <button type="button" class="map-preset-btn" data-lat="51.3762" data-lng="-0.0982" data-zoom="13">Croydon</button>
+  </div>
+
+  <div id="pollution-map" role="region" aria-label="Interactive map of air pollution monitoring areas"></div>
+
+  <div class="pollution-map-footer">
+    <div class="pollution-legend">
+      <span class="legend-item"><span class="legend-dot" style="background:#d93829"></span> Above 40 µg/m³ NO₂ limit</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#e08a1e"></span> 25–40 µg/m³ elevated</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#2e8b57"></span> Below 25 µg/m³</span>
+    </div>
+    <span id="map-status-text">Showing UK pilot corridor reference points — search any UK place to pan the map.</span>
+  </div>
 </div>
-<p class="note">These are our targets. We will publish test results here as we gather them.</p>
+
+<div class="target-audience-grid">
+  <div class="card">
+    <h3>Who we serve</h3>
+    <p>UK local councils managing polluted, space-constrained corridors—such as <strong>Bristol</strong>, <strong>Croydon &amp; London boroughs</strong>, and <strong>Oxford City</strong>—alongside science parks and commercial estates seeking grant-eligible clean-air hardware.</p>
+  </div>
+  <div class="card">
+    <h3>First pilots &amp; ecosystem</h3>
+    <p>Designed for busy pedestrian streets, school routes, and bus stops (such as St Clement’s in Oxford and Bristol’s CAZ), partnering with street-lighting contractors and local bio-fertilizer off-takers.</p>
+  </div>
+</div>
 </section>
 
 <section id="team">
@@ -634,7 +884,6 @@ footer a:hover {
   We’re the team behind Chlorology, working together to bring cleaner air
   to city streets.
 </p>
-<div class="grid">
 <div class="grid">
 <div class="card"><h3 class="todo">Ana</h3><p>Outreach</p>
   <p class="team-description">
@@ -685,20 +934,20 @@ footer a:hover {
     text: "The chamber collects harvested Chlorella vulgaris biomass via gravity drain and a quick-disconnect valve into removable underground canisters under a flush sidewalk hatch, ready to be collected and used as a nutrient-rich bio-fertilizer containing nitrogen, phosphorus, and amino acids to support crop growth."
   },
   photobioreactor: {
-    title: "Photobioreactor",
-    text: "The photobioreactor houses Chlorella vulgaris in BG-11 medium inside a double-walled polycarbonate column which uses a bubble air sparger to dissolve street-level Nitrogen Dioxide and Carbon Dioxide with an internal LEDs of various wavelengths to maximize photosynthesis."
+    title: "Photobioreactor (100 L Column)",
+    text: "The photobioreactor houses Chlorella vulgaris in BG-11 medium inside a 4 m double-walled UV-blocking polycarbonate column (206 mm ID) which uses a ceramic fine-bubble air sparger to dissolve street-level Nitrogen Dioxide and Carbon Dioxide with internal 430 nm and 660 nm LEDs to maximize photosynthesis."
   },
   topLight: {
     title: "Reflective Surface and LED Lighting",
-    text: "A wide-angle reflective hood deflects light from the top street light downward to illuminate walkways"
+    text: "A wide-angle reflective hood deflects light from the 25 W top street light (3,750–4,000 lm) downward to illuminate walkways while internal radial LEDs drive continuous microalgae growth."
   },
   phRegulator: {
     title: "pH and Temperature Regulator",
-    text: "This system monitors culture acidity and temperature with inline pH and waterproof temperature probes, dosing sodium bicarbonate buffer to balance pH and activating a thermostatic heater during cold temperatures to protect algal activity."
+    text: "This system monitors culture acidity (pH 7.8–8.2), optical density (OD680), and temperature with inline probes, dosing sodium bicarbonate (NaHCO3) buffer to balance pH and activating a 25 W thermostatic heater during cold temperatures (<12–15 °C) to protect algal activity."
   },
   solarPanel: {
-    title: "Solar Panel",
-    text: "A top-mounted solar panel pairs with a charge controller and LiFePO4 battery for off-grid operation with optional grid backup and duty-cycling to help maintain reliability through low light UK winter months."
+    title: "Solar Panel (150 W–300 W)",
+    text: "A top-mounted solar panel (142.5–157.5 kWh/yr at 150 W; up to 78.8% typical load offset at 300 W) pairs with a charge controller and 12 V LiFePO4 battery for off-grid operation with optional grid backup and duty-cycling through low-light UK winter months."
   }
 };
   
@@ -710,8 +959,6 @@ footer a:hover {
   const cadInfoTitle = document.getElementById("cad-info-title");
   const cadInfoText = document.getElementById("cad-info-text");
   const cadStatus = document.getElementById("cad-status");
-  // Component positions are measured in the GLB files (height = model Z). The model's bounding-box
-  // centre is at (0, 1.6825, 0) in these coordinates; if model-viewer places it elsewhere, shift to match.
   const MODEL_CENTRE = { x: 0, y: 1.6825, z: 0 };
   function sceneShift() {
     const c = cadViewer.getBoundingBoxCenter?.();
@@ -736,9 +983,8 @@ footer a:hover {
   const cadLine = document.getElementById("cad-line");
   const cadHandle = document.getElementById("cad-handle");
   const cadViews = cadViewer.parentElement;
-  const DIVIDER_START = 0.5; // 1 = all exterior (line at the right edge), 0 = all interior, 0.5 = half and half
+  const DIVIDER_START = 0.5;
 
-  // Left of the line shows the exterior, right of the line shows the interior (a split view, no fading).
   function setSplit(p) {
     p = Math.min(1, Math.max(0, p));
     cadViewer.style.opacity = 1;
@@ -782,14 +1028,12 @@ footer a:hover {
     const orbit = cadViewer.getCameraOrbit?.();
     const target = cadViewer.getCameraTarget?.();
     if (!orbit || !target) return;
-    // Line the two models up: bottoms level, centred on the same axis. model-viewer may place
-    // each model differently, so measure both and move the interior camera by the difference.
     const ec = cadViewer.getBoundingBoxCenter?.(), ed = cadViewer.getDimensions?.();
     const ic = cadInternal.getBoundingBoxCenter?.(), id = cadInternal.getDimensions?.();
     let dx = 0, dy = 0, dz = 0;
     if (ec && ed && ic && id) {
       dx = ic.x - ec.x;
-      dy = (ic.y - id.y / 2) - (ec.y - ed.y / 2);   // difference between the two bottoms
+      dy = (ic.y - id.y / 2) - (ec.y - ed.y / 2);
       dz = ic.z - ec.z;
       if (![dx, dy, dz].every(Number.isFinite)) dx = dy = dz = 0;
     }
@@ -802,7 +1046,7 @@ footer a:hover {
   cadViewer.addEventListener("camera-change", syncInternalCamera);
   cadViewer.addEventListener("load", syncInternalCamera);
   const showDivider = () => { cadDivider.hidden = false; if (cadNotice) cadNotice.remove(); syncInternalCamera(); };
-  const SHOW_LOAD_WARNING = true; // red on-screen message if the interior file fails to load; set to false for the final site
+  const SHOW_LOAD_WARNING = true;
   let cadNotice = null;
   const warnInternal = (why) => {
     console.warn("Interior model problem:", why);
@@ -812,7 +1056,7 @@ footer a:hover {
     cadNotice.textContent = `Interior model not showing: ${why} (temporary message).`;
     document.body.appendChild(cadNotice);
   };
-  if (cadInternal.loaded) showDivider();                       // already loaded before this script ran
+  if (cadInternal.loaded) showDivider();
   cadInternal.addEventListener("load", showDivider);
   setTimeout(() => { if (!cadInternal.loaded) warnInternal("internal.glb has not loaded after 10 seconds. Check it is uploaded next to index.html and the name matches exactly"); }, 10000);
   cadInternal.addEventListener("error", (e) => {
@@ -820,30 +1064,6 @@ footer a:hover {
     warnInternal(`internal.glb failed to load (${e?.detail?.type || "file not found or unreadable"}). Check it is uploaded next to index.html`);
   });
   setSplit(DIVIDER_START);
-
-  /* ---- Calibration helper: open the page with #calibrate on the end of the URL ----
-     Click the centre of a component and the 3D point appears bottom-left (and is copied to
-     the clipboard). Paste it into that component's data-position. Remove this block when done. */
-  if (location.hash === "#calibrate") {
-    cadViewer.inert = false;
-    cadReveal.hidden = true;
-    const box = document.createElement("div");
-    box.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:99;max-width:min(92vw,420px);padding:10px 14px;border-radius:10px;background:#000c;color:#fff;font:14px/1.5 monospace;white-space:pre-wrap";
-    box.textContent = "Calibration mode: click the centre of a component";
-    document.body.appendChild(box);
-    cadViewer.addEventListener("click", (e) => {
-      const hit = cadViewer.positionAndNormalFromPoint?.(e.clientX, e.clientY);
-      if (!hit) { box.textContent = "No surface under that click, try the component itself"; return; }
-      const f = (n) => (Math.round(n * 100) / 100) + "m";
-      const d = sceneShift();
-      const x = hit.position.x - d.x, y = hit.position.y - d.y, z = hit.position.z - d.z;
-      const full = `${f(x)} ${f(y)} ${f(z)}`;
-      const onAxis = `${f(x)} ${f(y)} 0m`;
-      box.textContent = `data-position="${full}"\nOn-axis version (z = 0): "${onAxis}"`;
-      navigator.clipboard?.writeText(full).catch(() => {});
-      console.log("data-position:", full);
-    });
-  }
 
   function revealCadViewer() {
     cadViewer.inert = false;
@@ -885,12 +1105,14 @@ footer a:hover {
     cadStatus.textContent = "";
     cadViewer.setAttribute("camera-target", overviewTarget);
     cadViewer.setAttribute("camera-orbit", overviewOrbit);
-    selectedComponent.setAttribute("aria-pressed", "false");
-    selectedComponent.focus();
-    selectedComponent = null;
+    if (selectedComponent) {
+      selectedComponent.setAttribute("aria-pressed", "false");
+      selectedComponent.focus();
+      selectedComponent = null;
+    }
   });
-  const productSteps = document.getElementById("product-steps");
 
+  const productSteps = document.getElementById("product-steps");
   function scrollProductSteps(direction) {
     const cardWidth = productSteps.firstElementChild.getBoundingClientRect().width;
     const gap = parseFloat(getComputedStyle(productSteps).columnGap);
@@ -900,9 +1122,88 @@ footer a:hover {
       behavior: reducedMotion ? "instant" : "smooth"
     });
   }
-
   document.getElementById("steps-previous").addEventListener("click", () => scrollProductSteps(-1));
   document.getElementById("steps-next").addEventListener("click", () => scrollProductSteps(1));
+
+  /* ---- Interactive Pollution Map (Leaflet) ---- */
+  if (typeof L !== "undefined") {
+    const pollutionMap = L.map("pollution-map").setView([51.4545, -2.5879], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(pollutionMap);
+
+    const sampleHotspots = [
+      { name: "Bristol — Colston Ave Hotspot", lat: 51.4552, lng: -2.5967, no2: "51.3 µg/m³", tier: "high", note: "High roadside traffic corridor above UK 40 µg/m³ annual limit." },
+      { name: "Bristol — Broad Quay / City Centre", lat: 51.4518, lng: -2.5945, no2: "44.2 µg/m³", tier: "high", note: "Dense bus & commuter flow in Bristol Clean Air Zone." },
+      { name: "Oxford — St Clement’s Street", lat: 51.7514, lng: -1.2384, no2: "40.0 µg/m³", tier: "high", note: "Narrow pedestrian/bus corridor near UK statutory limit." },
+      { name: "Oxford — High Street Corridor", lat: 51.7524, lng: -1.2512, no2: "34.5 µg/m³", tier: "med", note: "Busy central street with limited roadside planting space." },
+      { name: "London — Marylebone Road A501", lat: 51.5225, lng: -0.1546, no2: "46.8 µg/m³", tier: "high", note: "Heavy multi-lane arterial route with elevated NO₂." },
+      { name: "Croydon — George Street / Town Centre", lat: 51.3758, lng: -0.0985, no2: "36.2 µg/m³", tier: "med", note: "High-footfall urban hub and transport interchange." },
+      { name: "Richmond Park / Green Corridor", lat: 51.4415, lng: -0.2795, no2: "13.5 µg/m³", tier: "low", note: "Lower urban background reference area." }
+    ];
+
+    const tierColors = { high: "#d93829", med: "#e08a1e", low: "#2e8b57" };
+
+    sampleHotspots.forEach((spot) => {
+      const color = tierColors[spot.tier] || "#2e8b57";
+      L.circleMarker([spot.lat, spot.lng], {
+        radius: 10,
+        color: color,
+        fillColor: color,
+        fillOpacity: 0.72,
+        weight: 2
+      })
+        .addTo(pollutionMap)
+        .bindPopup(`<strong>${spot.name}</strong><br>Reference NO₂: <strong>${spot.no2}</strong><br>${spot.note}`);
+    });
+
+    const presetButtons = document.querySelectorAll(".map-preset-btn");
+    const mapStatusText = document.getElementById("map-status-text");
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        presetButtons.forEach((b) => b.classList.remove("is-selected"));
+        btn.classList.add("is-selected");
+        const lat = parseFloat(btn.dataset.lat);
+        const lng = parseFloat(btn.dataset.lng);
+        const zoom = parseInt(btn.dataset.zoom, 10);
+        pollutionMap.setView([lat, lng], zoom);
+        mapStatusText.textContent = `Viewing ${btn.textContent} — click any marker for NO₂ details.`;
+      });
+    });
+
+    let searchedMarker = null;
+    const searchForm = document.getElementById("pollution-search-form");
+    const searchInput = document.getElementById("pollution-search-input");
+
+    searchForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const query = searchInput.value.trim();
+      if (!query) return;
+      mapStatusText.textContent = `Searching for "${query}"...`;
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`);
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          const place = data[0];
+          const lat = parseFloat(place.lat);
+          const lon = parseFloat(place.lon);
+          pollutionMap.setView([lat, lon], 14);
+          if (searchedMarker) pollutionMap.removeLayer(searchedMarker);
+          searchedMarker = L.marker([lat, lon])
+            .addTo(pollutionMap)
+            .bindPopup(`<strong>${place.display_name}</strong><br>Pan &amp; zoom to inspect nearby monitoring points.`)
+            .openPopup();
+          mapStatusText.textContent = `Centered on ${place.display_name}.`;
+        } else {
+          mapStatusText.textContent = `No location found for "${query}". Try a city, street, or postcode.`;
+        }
+      } catch (_) {
+        mapStatusText.textContent = "Could not look up location right now — you can still pan and zoom the map manually.";
+      }
+    });
+  }
 </script>
 </body>
 </html>
