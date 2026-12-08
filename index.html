@@ -758,8 +758,8 @@ footer a:hover {
 
   </model-viewer>
   <div class="cad-divider" id="cad-divider">
-    <span class="cad-tag cad-tag-left">Exterior</span>
-    <span class="cad-tag cad-tag-right">Interior</span>
+    <span class="cad-tag cad-tag-left">Interior</span>
+    <span class="cad-tag cad-tag-right">Exterior</span>
     <div class="cad-line" id="cad-line"></div>
     <div class="cad-handle" id="cad-handle" role="slider" tabindex="0" aria-orientation="horizontal"
          aria-label="Drag to switch between the interior and exterior views" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
@@ -883,10 +883,14 @@ footer a:hover {
 
   <div class="map-controls-bar">
     <div class="map-presets" role="group" aria-label="Jump to UK air quality hotspot areas">
-      <button type="button" class="map-preset-btn is-selected" data-lat="51.4545" data-lng="-2.5879" data-zoom="13">Bristol Corridors</button>
+      <button type="button" class="map-preset-btn is-selected" data-lat="54.2500" data-lng="-2.8500" data-zoom="6">All UK Overview</button>
+      <button type="button" class="map-preset-btn" data-lat="51.4545" data-lng="-2.5879" data-zoom="13">Bristol Corridors</button>
       <button type="button" class="map-preset-btn" data-lat="51.7520" data-lng="-1.2577" data-zoom="13">Oxford &amp; St Clement’s</button>
       <button type="button" class="map-preset-btn" data-lat="51.5072" data-lng="-0.1276" data-zoom="11">Greater London</button>
       <button type="button" class="map-preset-btn" data-lat="51.3762" data-lng="-0.0982" data-zoom="13">Croydon</button>
+      <button type="button" class="map-preset-btn" data-lat="53.4808" data-lng="-2.2426" data-zoom="11">Manchester</button>
+      <button type="button" class="map-preset-btn" data-lat="52.4862" data-lng="-1.8904" data-zoom="11">Birmingham</button>
+      <button type="button" class="map-preset-btn" data-lat="55.8642" data-lng="-4.2518" data-zoom="11">Glasgow</button>
     </div>
     <label class="zone-toggle">
       <input type="checkbox" id="toggle-pollution-zones" checked>
@@ -898,12 +902,13 @@ footer a:hover {
 
   <div class="pollution-map-footer">
     <div class="pollution-legend">
-      <span class="legend-item"><span class="legend-dot" style="background:#d93829"></span> Above 40 µg/m³ NO₂ limit</span>
-      <span class="legend-item"><span class="legend-dot" style="background:#e08a1e"></span> 25–40 µg/m³ elevated</span>
-      <span class="legend-item"><span class="legend-dot" style="background:#2e8b57"></span> Below 25 µg/m³</span>
-      <span class="legend-item"><span class="legend-zone"></span> Shaded corridor / CAZ zone</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#d93829"></span> Red: High / &gt;40 µg/m³ NO₂</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#e08a1e"></span> Orange: Elevated / 25–40 µg/m³</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#eab308"></span> Yellow: Moderate / 15–25 µg/m³</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#2e8b57"></span> Green: Low / &lt;15 µg/m³</span>
+      <span class="legend-item"><span class="legend-zone"></span> Shaded UK &amp; corridor zones</span>
     </div>
-    <span id="map-status-text">Showing UK pilot corridor zones &amp; monitoring dots — search any UK place to pan the map.</span>
+    <span id="map-status-text">Showing UK-wide NO₂ color zones &amp; pilot corridor hotspots — zoom in or search any UK place.</span>
   </div>
 </div>
 
@@ -976,7 +981,7 @@ footer a:hover {
     text: "The chamber collects harvested Chlorella vulgaris biomass via gravity drain and a quick-disconnect valve into removable underground canisters under a flush sidewalk hatch, ready to be collected and used as a nutrient-rich bio-fertilizer containing nitrogen, phosphorus, and amino acids to support crop growth."
   },
   photobioreactor: {
-    title: "Photobioreactor",
+    title: "Photobioreactor (100 L Column)",
     text: "The photobioreactor houses Chlorella vulgaris in BG-11 medium inside a 4 m double-walled UV-blocking polycarbonate column (206 mm ID) which uses a ceramic fine-bubble air sparger to dissolve street-level Nitrogen Dioxide and Carbon Dioxide with internal 430 nm and 660 nm LEDs to maximize photosynthesis."
   },
   topLight: {
@@ -988,7 +993,7 @@ footer a:hover {
     text: "This system monitors culture acidity (pH 7.8–8.2), optical density (OD680), and temperature with inline probes, dosing sodium bicarbonate (NaHCO3) buffer to balance pH and activating a 25 W thermostatic heater during cold temperatures (<12–15 °C) to protect algal activity."
   },
   solarPanel: {
-    title: "Solar Panel",
+    title: "Solar Panel (150 W–300 W)",
     text: "A top-mounted solar panel (142.5–157.5 kWh/yr at 150 W; up to 78.8% typical load offset at 300 W) pairs with a charge controller and 12 V LiFePO4 battery for off-grid operation with optional grid backup and duty-cycling through low-light UK winter months."
   }
 };
@@ -1167,21 +1172,231 @@ footer a:hover {
   document.getElementById("steps-previous").addEventListener("click", () => scrollProductSteps(-1));
   document.getElementById("steps-next").addEventListener("click", () => scrollProductSteps(1));
 
-  /* ---- Interactive Pollution Map (Leaflet: Zones + Dots) ---- */
+  /* ---- Interactive Pollution Map (Leaflet: Entire UK Red/Orange/Yellow Zones + Original Corridor Zones & Dots) ---- */
   if (typeof L !== "undefined") {
-    const pollutionMap = L.map("pollution-map").setView([51.4545, -2.5879], 13);
+    const pollutionMap = L.map("pollution-map").setView([54.2500, -2.8500], 6);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "&copy; OpenStreetMap contributors"
     }).addTo(pollutionMap);
 
-    const tierColors = { high: "#d93829", med: "#e08a1e", low: "#2e8b57" };
+    const tierColors = {
+      high: "#d93829",   // Red (>40 µg/m³)
+      med: "#e08a1e",    // Orange (25–40 µg/m³)
+      yellow: "#eab308", // Yellow (15–25 µg/m³)
+      low: "#2e8b57"     // Green (<15 µg/m³)
+    };
 
-    // Separate layer groups so colored areas sit cleanly beneath point markers
+    // Layer groups: UK regional shading at the bottom, corridor polygons in the middle, dots on top
+    const ukRegionalLayerGroup = L.layerGroup().addTo(pollutionMap);
     const zoneLayerGroup = L.layerGroup().addTo(pollutionMap);
     const dotLayerGroup = L.layerGroup().addTo(pollutionMap);
 
-    // Broad shaded corridor / Clean Air Zone polygons
+    // 1. UK-Wide Regional Pollution Zones (Red, Orange, Yellow)
+    const ukRegionalZones = [
+      // YELLOW: Broader UK moderate background & commuter belts (15–25 µg/m³)
+      {
+        name: "Southern & South-East England Commuter Belt",
+        tier: "yellow",
+        no2: "16–24 µg/m³",
+        note: "Moderate regional background NO₂ across major motorway and rail corridors (M4, M3, M25, M40).",
+        coords: [
+          [51.95, -2.75], [52.05, 0.70], [51.35, 1.35],
+          [50.75, 0.25], [50.72, -1.95], [51.25, -2.95]
+        ]
+      },
+      {
+        name: "Midlands & East Anglia Regional Airshed",
+        tier: "yellow",
+        no2: "15–24 µg/m³",
+        note: "Moderate regional NO₂ influenced by M1, M6, and A14 freight and commuter traffic.",
+        coords: [
+          [53.25, -2.55], [53.15, 0.35], [52.20, 1.45],
+          [51.95, 0.70], [51.95, -2.45]
+        ]
+      },
+      {
+        name: "Northern England & Yorkshire Belt",
+        tier: "yellow",
+        no2: "15–23 µg/m³",
+        note: "Trans-Pennine and North East regional corridor (M62, A1(M), M1).",
+        coords: [
+          [55.05, -2.35], [54.65, -0.95], [53.45, -0.45],
+          [53.25, -2.55], [53.65, -3.05], [54.85, -2.95]
+        ]
+      },
+      {
+        name: "South Wales & Severn Estuary Corridor",
+        tier: "yellow",
+        no2: "15–24 µg/m³",
+        note: "M4 coastal industrial and urban commuter belt across Cardiff, Newport, and Swansea.",
+        coords: [
+          [51.82, -4.15], [51.80, -2.65], [51.42, -2.75], [51.55, -4.10]
+        ]
+      },
+      {
+        name: "Scottish Central Belt (Glasgow–Edinburgh)",
+        tier: "yellow",
+        no2: "15–22 µg/m³",
+        note: "Primary Scottish urban and motorway corridor (M8, M9, M74).",
+        coords: [
+          [56.15, -4.65], [56.12, -2.95], [55.75, -3.05], [55.75, -4.65]
+        ]
+      },
+      {
+        name: "Northern Ireland Eastern Corridor (Belfast–Lisburn)",
+        tier: "yellow",
+        no2: "15–22 µg/m³",
+        note: "Regional commuter and port corridor around Belfast Lough.",
+        coords: [
+          [54.78, -6.25], [54.75, -5.65], [54.42, -5.75], [54.45, -6.25]
+        ]
+      },
+
+      // ORANGE: Major UK metropolitan areas with elevated urban NO₂ (25–40 µg/m³)
+      {
+        name: "Greater London Metropolitan Airshed",
+        tier: "med",
+        no2: "28–40 µg/m³",
+        note: "Widespread elevated urban NO₂ across London boroughs with intense roadside hotspots.",
+        coords: [
+          [51.68, -0.48], [51.67, 0.22], [51.32, 0.20], [51.33, -0.48]
+        ]
+      },
+      {
+        name: "Bristol & Bath Urban Airshed",
+        tier: "med",
+        no2: "26–39 µg/m³",
+        note: "Elevated city-wide traffic emissions surrounding Bristol's central Clean Air Zone.",
+        coords: [
+          [51.53, -2.72], [51.52, -2.32], [51.36, -2.32], [51.38, -2.72]
+        ]
+      },
+      {
+        name: "Oxford & Thames Valley Urban Zone",
+        tier: "med",
+        no2: "25–36 µg/m³",
+        note: "Elevated ring-road and central corridor NO₂ where Oxford targets <20 µg/m³ by 2030.",
+        coords: [
+          [51.80, -1.34], [51.80, -1.16], [51.70, -1.16], [51.70, -1.34]
+        ]
+      },
+      {
+        name: "West Midlands Conurbation (Birmingham–Coventry)",
+        tier: "med",
+        no2: "27–39 µg/m³",
+        note: "Dense urban road network and M6/M5 junction corridors.",
+        coords: [
+          [52.62, -2.18], [52.60, -1.45], [52.36, -1.48], [52.38, -2.18]
+        ]
+      },
+      {
+        name: "Greater Manchester & Merseyside Urban Zone",
+        tier: "med",
+        no2: "26–39 µg/m³",
+        note: "High-density North West urban corridors and Clean Air Plan zones.",
+        coords: [
+          [53.60, -3.05], [53.60, -2.05], [53.35, -2.05], [53.35, -3.05]
+        ]
+      },
+      {
+        name: "West & South Yorkshire Urban Zone (Leeds–Sheffield)",
+        tier: "med",
+        no2: "26–38 µg/m³",
+        note: "Elevated urban valley and motorway corridor NO₂ across Leeds, Bradford, and Sheffield.",
+        coords: [
+          [53.88, -1.85], [53.88, -1.35], [53.32, -1.35], [53.32, -1.85]
+        ]
+      },
+      {
+        name: "Tyneside & Wearside Urban Zone (Newcastle–Sunderland)",
+        tier: "med",
+        no2: "25–36 µg/m³",
+        note: "Elevated riverside and A1/A19 arterial traffic emissions.",
+        coords: [
+          [55.04, -1.75], [55.02, -1.35], [54.86, -1.35], [54.88, -1.75]
+        ]
+      },
+      {
+        name: "Greater Glasgow & Edinburgh Urban Cores",
+        tier: "med",
+        no2: "25–38 µg/m³",
+        note: "Low Emission Zone (LEZ) cities addressing persistent street-canyon NO₂.",
+        coords: [
+          [55.94, -4.42], [55.98, -3.12], [55.80, -3.12], [55.80, -4.42]
+        ]
+      },
+      {
+        name: "Cardiff & Newport Urban Corridor",
+        tier: "med",
+        no2: "25–37 µg/m³",
+        note: "Elevated South Wales urban traffic corridors.",
+        coords: [
+          [51.62, -3.28], [51.62, -2.92], [51.45, -2.92], [51.45, -3.28]
+        ]
+      },
+
+      // RED: Severe UK urban core & arterial hotspots (>40 µg/m³ statutory limit)
+      {
+        name: "Inner London Red Zone (>40 µg/m³ Hotspots)",
+        tier: "high",
+        no2: "40–48.5 µg/m³",
+        note: "Severe roadside NO₂ along Marylebone Rd, Euston Rd, Tower Hamlets, and City arteries.",
+        coords: [
+          [51.545, -0.210], [51.545, -0.040], [51.475, -0.040], [51.475, -0.210]
+        ]
+      },
+      {
+        name: "Birmingham City Centre & A38 Red Zone",
+        tier: "high",
+        no2: "40–46.0 µg/m³",
+        note: "High-congestion inner ring road and tunnel portals exceeding 40 µg/m³.",
+        coords: [
+          [52.505, -1.930], [52.505, -1.860], [52.465, -1.860], [52.465, -1.930]
+        ]
+      },
+      {
+        name: "Manchester & Salford Inner Ring Red Zone",
+        tier: "high",
+        no2: "40–45.5 µg/m³",
+        note: "Concentrated bus and commuter street canyons exceeding 40 µg/m³.",
+        coords: [
+          [53.495, -2.280], [53.495, -2.215], [53.465, -2.215], [53.465, -2.280]
+        ]
+      },
+      {
+        name: "Leeds Inner Loop & M621 Red Zone",
+        tier: "high",
+        no2: "40–44.5 µg/m³",
+        note: "Dense city-centre traffic corridor exceeding annual NO₂ limits.",
+        coords: [
+          [53.810, -1.575], [53.810, -1.520], [53.782, -1.520], [53.782, -1.575]
+        ]
+      },
+      {
+        name: "Glasgow City Centre LEZ Red Zone",
+        tier: "high",
+        no2: "40–45.0 µg/m³",
+        note: "Hope Street and central bus corridors with historically high street-level NO₂.",
+        coords: [
+          [55.872, -4.275], [55.872, -4.235], [55.854, -4.235], [55.854, -4.275]
+        ]
+      }
+    ];
+
+    ukRegionalZones.forEach((zone) => {
+      const color = tierColors[zone.tier] || "#eab308";
+      L.polygon(zone.coords, {
+        color: color,
+        weight: 1.2,
+        fillColor: color,
+        fillOpacity: zone.tier === "high" ? 0.24 : zone.tier === "med" ? 0.17 : 0.13
+      })
+        .addTo(ukRegionalLayerGroup)
+        .bindPopup(`<strong>${zone.name}</strong><br>Regional NO₂ Band: <strong>${zone.no2}</strong><br>${zone.note}`);
+    });
+
+    // 2. Original Detailed Pilot Corridor Polygons (Kept intact)
     const shadedCorridorZones = [
       {
         name: "Bristol Central Clean Air Zone (CAZ)",
@@ -1240,12 +1455,13 @@ footer a:hover {
         weight: 1.5,
         dashArray: "5, 5",
         fillColor: color,
-        fillOpacity: 0.14
+        fillOpacity: 0.16
       })
         .addTo(zoneLayerGroup)
         .bindPopup(`<strong>${zone.name}</strong><br>Zone NO₂ Range: <strong>${zone.no2}</strong><br>${zone.note}`);
     });
 
+    // 3. Original Point-of-Interest Hotspots + Additional UK City Hotspots
     const sampleHotspots = [
       { name: "Bristol — Colston Ave Hotspot", lat: 51.4552, lng: -2.5967, no2: "51.3 µg/m³", tier: "high", radiusM: 320, note: "High roadside traffic corridor above UK 40 µg/m³ annual limit." },
       { name: "Bristol — Broad Quay / City Centre", lat: 51.4518, lng: -2.5945, no2: "44.2 µg/m³", tier: "high", radiusM: 280, note: "Dense bus & commuter flow in Bristol Clean Air Zone." },
@@ -1253,7 +1469,13 @@ footer a:hover {
       { name: "Oxford — High Street Corridor", lat: 51.7524, lng: -1.2512, no2: "34.5 µg/m³", tier: "med", radiusM: 260, note: "Busy central street with limited roadside planting space." },
       { name: "London — Marylebone Road A501", lat: 51.5225, lng: -0.1546, no2: "46.8 µg/m³", tier: "high", radiusM: 550, note: "Heavy multi-lane arterial route with elevated NO₂." },
       { name: "Croydon — George Street / Town Centre", lat: 51.3758, lng: -0.0985, no2: "36.2 µg/m³", tier: "med", radiusM: 320, note: "High-footfall urban hub and transport interchange." },
-      { name: "Richmond Park / Green Corridor", lat: 51.4415, lng: -0.2795, no2: "13.5 µg/m³", tier: "low", radiusM: 950, note: "Lower urban background reference area." }
+      { name: "Richmond Park / Green Corridor", lat: 51.4415, lng: -0.2795, no2: "13.5 µg/m³", tier: "low", radiusM: 950, note: "Lower urban background reference area." },
+      { name: "Birmingham — A38 St Chad's Queensway", lat: 52.4846, lng: -1.8986, no2: "45.4 µg/m³", tier: "high", radiusM: 420, note: "Major central arterial corridor above 40 µg/m³ limit." },
+      { name: "Manchester — Oxford Road Corridor", lat: 53.4723, lng: -2.2385, no2: "43.1 µg/m³", tier: "high", radiusM: 400, note: "Europe's busiest bus corridor with high pedestrian footfall." },
+      { name: "Leeds — Headrow & Inner Ring", lat: 53.7997, lng: -1.5436, no2: "41.8 µg/m³", tier: "high", radiusM: 380, note: "Concentrated city-centre bus and commuter corridor." },
+      { name: "Glasgow — Hope Street Corridor", lat: 55.8626, lng: -4.2578, no2: "44.6 µg/m³", tier: "high", radiusM: 360, note: "Canyon-effect street in Glasgow's Low Emission Zone." },
+      { name: "Cardiff — Castle Street / Westgate", lat: 51.4816, lng: -3.1815, no2: "35.8 µg/m³", tier: "med", radiusM: 340, note: "Elevated city-centre bus and traffic corridor." },
+      { name: "Cambridge — Hills Road / Station Corridor", lat: 52.1948, lng: 0.1325, no2: "23.4 µg/m³", tier: "yellow", radiusM: 350, note: "Moderate commuter and bus corridor in East Anglia." }
     ];
 
     sampleHotspots.forEach((spot) => {
@@ -1287,8 +1509,10 @@ footer a:hover {
     if (zoneToggle) {
       zoneToggle.addEventListener("change", () => {
         if (zoneToggle.checked) {
+          ukRegionalLayerGroup.addTo(pollutionMap);
           zoneLayerGroup.addTo(pollutionMap);
         } else {
+          pollutionMap.removeLayer(ukRegionalLayerGroup);
           pollutionMap.removeLayer(zoneLayerGroup);
         }
       });
@@ -1331,11 +1555,11 @@ footer a:hover {
           if (searchedZone) pollutionMap.removeLayer(searchedZone);
           searchedZone = L.circle([lat, lon], {
             radius: 350,
-            color: "#2e8b57",
+            color: "#eab308",
             weight: 1.5,
             dashArray: "4, 4",
-            fillColor: "#2e8b57",
-            fillOpacity: 0.16
+            fillColor: "#eab308",
+            fillOpacity: 0.18
           }).addTo(zoneLayerGroup);
           searchedMarker = L.marker([lat, lon])
             .addTo(pollutionMap)
