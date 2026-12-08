@@ -613,6 +613,41 @@ footer a:hover {
   border-radius: 50%;
   display: inline-block;
 }
+.legend-zone {
+  width: 16px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+  background: rgb(217 56 41 / 22%);
+  border: 1.5px dashed #d93829;
+}
+.map-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.map-controls-bar .map-presets {
+  margin-bottom: 0;
+}
+.zone-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: .84rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+.zone-toggle input {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
 .target-audience-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -846,11 +881,17 @@ footer a:hover {
     </form>
   </div>
 
-  <div class="map-presets" role="group" aria-label="Jump to UK air quality hotspot areas">
-    <button type="button" class="map-preset-btn is-selected" data-lat="51.4545" data-lng="-2.5879" data-zoom="13">Bristol Corridors</button>
-    <button type="button" class="map-preset-btn" data-lat="51.7520" data-lng="-1.2577" data-zoom="13">Oxford &amp; St Clement’s</button>
-    <button type="button" class="map-preset-btn" data-lat="51.5072" data-lng="-0.1276" data-zoom="11">Greater London</button>
-    <button type="button" class="map-preset-btn" data-lat="51.3762" data-lng="-0.0982" data-zoom="13">Croydon</button>
+  <div class="map-controls-bar">
+    <div class="map-presets" role="group" aria-label="Jump to UK air quality hotspot areas">
+      <button type="button" class="map-preset-btn is-selected" data-lat="51.4545" data-lng="-2.5879" data-zoom="13">Bristol Corridors</button>
+      <button type="button" class="map-preset-btn" data-lat="51.7520" data-lng="-1.2577" data-zoom="13">Oxford &amp; St Clement’s</button>
+      <button type="button" class="map-preset-btn" data-lat="51.5072" data-lng="-0.1276" data-zoom="11">Greater London</button>
+      <button type="button" class="map-preset-btn" data-lat="51.3762" data-lng="-0.0982" data-zoom="13">Croydon</button>
+    </div>
+    <label class="zone-toggle">
+      <input type="checkbox" id="toggle-pollution-zones" checked>
+      Show colored pollution zones
+    </label>
   </div>
 
   <div id="pollution-map" role="region" aria-label="Interactive map of air pollution monitoring areas"></div>
@@ -860,8 +901,9 @@ footer a:hover {
       <span class="legend-item"><span class="legend-dot" style="background:#d93829"></span> Above 40 µg/m³ NO₂ limit</span>
       <span class="legend-item"><span class="legend-dot" style="background:#e08a1e"></span> 25–40 µg/m³ elevated</span>
       <span class="legend-item"><span class="legend-dot" style="background:#2e8b57"></span> Below 25 µg/m³</span>
+      <span class="legend-item"><span class="legend-zone"></span> Shaded corridor / CAZ zone</span>
     </div>
-    <span id="map-status-text">Showing UK pilot corridor reference points — search any UK place to pan the map.</span>
+    <span id="map-status-text">Showing UK pilot corridor zones &amp; monitoring dots — search any UK place to pan the map.</span>
   </div>
 </div>
 
@@ -1125,7 +1167,7 @@ footer a:hover {
   document.getElementById("steps-previous").addEventListener("click", () => scrollProductSteps(-1));
   document.getElementById("steps-next").addEventListener("click", () => scrollProductSteps(1));
 
-  /* ---- Interactive Pollution Map (Leaflet) ---- */
+  /* ---- Interactive Pollution Map (Leaflet: Zones + Dots) ---- */
   if (typeof L !== "undefined") {
     const pollutionMap = L.map("pollution-map").setView([51.4545, -2.5879], 13);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -1133,30 +1175,124 @@ footer a:hover {
       attribution: "&copy; OpenStreetMap contributors"
     }).addTo(pollutionMap);
 
-    const sampleHotspots = [
-      { name: "Bristol — Colston Ave Hotspot", lat: 51.4552, lng: -2.5967, no2: "51.3 µg/m³", tier: "high", note: "High roadside traffic corridor above UK 40 µg/m³ annual limit." },
-      { name: "Bristol — Broad Quay / City Centre", lat: 51.4518, lng: -2.5945, no2: "44.2 µg/m³", tier: "high", note: "Dense bus & commuter flow in Bristol Clean Air Zone." },
-      { name: "Oxford — St Clement’s Street", lat: 51.7514, lng: -1.2384, no2: "40.0 µg/m³", tier: "high", note: "Narrow pedestrian/bus corridor near UK statutory limit." },
-      { name: "Oxford — High Street Corridor", lat: 51.7524, lng: -1.2512, no2: "34.5 µg/m³", tier: "med", note: "Busy central street with limited roadside planting space." },
-      { name: "London — Marylebone Road A501", lat: 51.5225, lng: -0.1546, no2: "46.8 µg/m³", tier: "high", note: "Heavy multi-lane arterial route with elevated NO₂." },
-      { name: "Croydon — George Street / Town Centre", lat: 51.3758, lng: -0.0985, no2: "36.2 µg/m³", tier: "med", note: "High-footfall urban hub and transport interchange." },
-      { name: "Richmond Park / Green Corridor", lat: 51.4415, lng: -0.2795, no2: "13.5 µg/m³", tier: "low", note: "Lower urban background reference area." }
+    const tierColors = { high: "#d93829", med: "#e08a1e", low: "#2e8b57" };
+
+    // Separate layer groups so colored areas sit cleanly beneath point markers
+    const zoneLayerGroup = L.layerGroup().addTo(pollutionMap);
+    const dotLayerGroup = L.layerGroup().addTo(pollutionMap);
+
+    // Broad shaded corridor / Clean Air Zone polygons
+    const shadedCorridorZones = [
+      {
+        name: "Bristol Central Clean Air Zone (CAZ)",
+        tier: "high",
+        no2: "42–51.3 µg/m³",
+        note: "High-density bus, commuter, and harbourside traffic zone targeted for Bio-Lamp deployment.",
+        coords: [
+          [51.4615, -2.6040],
+          [51.4605, -2.5835],
+          [51.4485, -2.5820],
+          [51.4475, -2.6035]
+        ]
+      },
+      {
+        name: "Oxford Central & St Clement’s Corridor",
+        tier: "med",
+        no2: "30–40.0 µg/m³",
+        note: "Narrow street-canyon corridor subject to Oxford’s '20 by 30' NO₂ reduction target.",
+        coords: [
+          [51.7555, -1.2610],
+          [51.7545, -1.2330],
+          [51.7485, -1.2335],
+          [51.7495, -1.2615]
+        ]
+      },
+      {
+        name: "Central London High-Traffic Core",
+        tier: "high",
+        no2: "38–48.0 µg/m³",
+        note: "Dense arterial corridors where underground utilities and narrow pavements restrict street trees.",
+        coords: [
+          [51.5280, -0.1750],
+          [51.5260, -0.0850],
+          [51.4950, -0.0900],
+          [51.4980, -0.1780]
+        ]
+      },
+      {
+        name: "Croydon Town Centre Transport Hub",
+        tier: "med",
+        no2: "32–38.5 µg/m³",
+        note: "High-footfall retail and bus/tram interchange corridor.",
+        coords: [
+          [51.3825, -0.1065],
+          [51.3820, -0.0900],
+          [51.3700, -0.0910],
+          [51.3705, -0.1070]
+        ]
+      }
     ];
 
-    const tierColors = { high: "#d93829", med: "#e08a1e", low: "#2e8b57" };
+    shadedCorridorZones.forEach((zone) => {
+      const color = tierColors[zone.tier] || "#2e8b57";
+      L.polygon(zone.coords, {
+        color: color,
+        weight: 1.5,
+        dashArray: "5, 5",
+        fillColor: color,
+        fillOpacity: 0.14
+      })
+        .addTo(zoneLayerGroup)
+        .bindPopup(`<strong>${zone.name}</strong><br>Zone NO₂ Range: <strong>${zone.no2}</strong><br>${zone.note}`);
+    });
+
+    const sampleHotspots = [
+      { name: "Bristol — Colston Ave Hotspot", lat: 51.4552, lng: -2.5967, no2: "51.3 µg/m³", tier: "high", radiusM: 320, note: "High roadside traffic corridor above UK 40 µg/m³ annual limit." },
+      { name: "Bristol — Broad Quay / City Centre", lat: 51.4518, lng: -2.5945, no2: "44.2 µg/m³", tier: "high", radiusM: 280, note: "Dense bus & commuter flow in Bristol Clean Air Zone." },
+      { name: "Oxford — St Clement’s Street", lat: 51.7514, lng: -1.2384, no2: "40.0 µg/m³", tier: "high", radiusM: 260, note: "Narrow pedestrian/bus corridor near UK statutory limit." },
+      { name: "Oxford — High Street Corridor", lat: 51.7524, lng: -1.2512, no2: "34.5 µg/m³", tier: "med", radiusM: 260, note: "Busy central street with limited roadside planting space." },
+      { name: "London — Marylebone Road A501", lat: 51.5225, lng: -0.1546, no2: "46.8 µg/m³", tier: "high", radiusM: 550, note: "Heavy multi-lane arterial route with elevated NO₂." },
+      { name: "Croydon — George Street / Town Centre", lat: 51.3758, lng: -0.0985, no2: "36.2 µg/m³", tier: "med", radiusM: 320, note: "High-footfall urban hub and transport interchange." },
+      { name: "Richmond Park / Green Corridor", lat: 51.4415, lng: -0.2795, no2: "13.5 µg/m³", tier: "low", radiusM: 950, note: "Lower urban background reference area." }
+    ];
 
     sampleHotspots.forEach((spot) => {
       const color = tierColors[spot.tier] || "#2e8b57";
-      L.circleMarker([spot.lat, spot.lng], {
-        radius: 10,
+
+      // Colored radial dispersion area (in meters) around the hotspot
+      L.circle([spot.lat, spot.lng], {
+        radius: spot.radiusM,
         color: color,
+        weight: 1,
+        opacity: 0.55,
         fillColor: color,
-        fillOpacity: 0.72,
+        fillOpacity: 0.22
+      })
+        .addTo(zoneLayerGroup)
+        .bindPopup(`<strong>${spot.name} (Dispersion Zone)</strong><br>Reference NO₂: <strong>${spot.no2}</strong><br>${spot.note}`);
+
+      // Crisp point-of-interest dot on top
+      L.circleMarker([spot.lat, spot.lng], {
+        radius: 8,
+        color: "#ffffff",
+        fillColor: color,
+        fillOpacity: 0.95,
         weight: 2
       })
-        .addTo(pollutionMap)
+        .addTo(dotLayerGroup)
         .bindPopup(`<strong>${spot.name}</strong><br>Reference NO₂: <strong>${spot.no2}</strong><br>${spot.note}`);
     });
+
+    const zoneToggle = document.getElementById("toggle-pollution-zones");
+    if (zoneToggle) {
+      zoneToggle.addEventListener("change", () => {
+        if (zoneToggle.checked) {
+          zoneLayerGroup.addTo(pollutionMap);
+        } else {
+          pollutionMap.removeLayer(zoneLayerGroup);
+        }
+      });
+    }
 
     const presetButtons = document.querySelectorAll(".map-preset-btn");
     const mapStatusText = document.getElementById("map-status-text");
@@ -1169,11 +1305,12 @@ footer a:hover {
         const lng = parseFloat(btn.dataset.lng);
         const zoom = parseInt(btn.dataset.zoom, 10);
         pollutionMap.setView([lat, lng], zoom);
-        mapStatusText.textContent = `Viewing ${btn.textContent} — click any marker for NO₂ details.`;
+        mapStatusText.textContent = `Viewing ${btn.textContent} — click any shaded area or dot for NO₂ details.`;
       });
     });
 
     let searchedMarker = null;
+    let searchedZone = null;
     const searchForm = document.getElementById("pollution-search-form");
     const searchInput = document.getElementById("pollution-search-input");
 
@@ -1191,9 +1328,18 @@ footer a:hover {
           const lon = parseFloat(place.lon);
           pollutionMap.setView([lat, lon], 14);
           if (searchedMarker) pollutionMap.removeLayer(searchedMarker);
+          if (searchedZone) pollutionMap.removeLayer(searchedZone);
+          searchedZone = L.circle([lat, lon], {
+            radius: 350,
+            color: "#2e8b57",
+            weight: 1.5,
+            dashArray: "4, 4",
+            fillColor: "#2e8b57",
+            fillOpacity: 0.16
+          }).addTo(zoneLayerGroup);
           searchedMarker = L.marker([lat, lon])
             .addTo(pollutionMap)
-            .bindPopup(`<strong>${place.display_name}</strong><br>Pan &amp; zoom to inspect nearby monitoring points.`)
+            .bindPopup(`<strong>${place.display_name}</strong><br>350 m search radius highlighted — click nearby colored areas or dots for NO₂ data.`)
             .openPopup();
           mapStatusText.textContent = `Centered on ${place.display_name}.`;
         } else {
