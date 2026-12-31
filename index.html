@@ -36,7 +36,10 @@ p{margin:0 0 14px}
 #home{min-height:100svh;display:grid;place-items:center;position:relative;isolation:isolate;padding-block:75px 32px;text-align:center;background:linear-gradient(135deg,var(--hero1),var(--hero2));border-bottom:1px solid var(--border)}
 #home::before{content:"";position:absolute;inset:0;z-index:-2;background:url("./Chlorella_vulgaris_NIES2170.jpg") center / cover no-repeat;opacity:0.15;pointer-events:none}
 #home .lead {
-  max-width: 440px;}
+  max-width: none;
+  margin-inline: auto;
+  text-align: center;
+}
 .hero-logo{display:block;width:min(520px,72vw);height:auto;margin:0 auto 20px}
 .scroll-cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:inline-flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);text-decoration:none;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;animation:scroll-fade 2.8s ease-in-out infinite}
 .scroll-cue:hover{color:var(--accent)}
