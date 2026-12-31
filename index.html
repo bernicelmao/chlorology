@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-GB">
-<head>
+<head> 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chlorology | Powered by Algae</title>
@@ -34,12 +34,7 @@ p{margin:0 0 14px}
 .lead{font-size:1.12rem;color:var(--muted);max-width:620px}
 .eyebrow{color:var(--accent);font-weight:700;text-transform:uppercase;font-size:.8rem;letter-spacing:.12em}
 #home{min-height:100svh;display:grid;place-items:center;position:relative;isolation:isolate;padding-block:75px 32px;text-align:center;background:linear-gradient(135deg,var(--hero1),var(--hero2));border-bottom:1px solid var(--border)}
-#home::before{content:"";position:absolute;inset:0;z-index:-2;background:url("./Chlorella_vulgaris_NIES2170.jpg") center / cover no-repeat;opacity:0.25;pointer-events:none}
-.hero-cells{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.hero-cells span{position:absolute;inset:var(--y) auto auto var(--x);width:var(--size);aspect-ratio:1;border:1px solid rgb(71 171 105 / 45%);border-radius:50%;background:radial-gradient(ellipse at 35% 30%,rgb(198 250 163 / 36%) 0 6%,transparent 26%),radial-gradient(ellipse at 62% 65%,rgb(20 120 68 / 52%) 0 18%,transparent 44%),radial-gradient(circle at 38% 35%,rgb(133 221 113 / 62%),rgb(46 156 91 / 43%) 58%,rgb(44 160 101 / 12%) 74%);opacity:.48;animation:cell-drift 72s linear var(--delay) infinite}
-@keyframes cell-drift{from{transform:translateX(calc(-1 * var(--x) - 120px))}to{transform:translateX(calc(100vw - var(--x)))}}
-@media (max-width:700px){.hero-cells span{opacity:.24}}
-@media (prefers-reduced-motion:reduce){.hero-cells span{animation:none}}
+#home::before{content:"";position:absolute;inset:0;z-index:-2;background:url("./Chlorella_vulgaris_NIES2170.jpg") center / cover no-repeat;opacity:0.15;pointer-events:none}
 #home .lead{margin-inline:auto}
 .hero-logo{display:block;width:min(520px,72vw);height:auto;margin:0 auto 20px}
 .scroll-cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:inline-flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);text-decoration:none;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;animation:scroll-fade 2.8s ease-in-out infinite}
@@ -269,12 +264,6 @@ footer a:hover{color:var(--accent)}
 </ul></nav></header>
 
 <section id="home">
-<div class="hero-cells" aria-hidden="true">
-  <span style="--x:7vw;--y:20%;--size:clamp(42px,8vw,120px);--delay:-4s"></span>
-  <span style="--x:19vw;--y:10%;--size:clamp(20px,3vw,48px);--delay:-13s"></span>
-  <span style="--x:85vw;--y:17%;--size:clamp(36px,7vw,105px);--delay:-40s"></span>
-  <span style="--x:94vw;--y:50%;--size:clamp(25px,5vw,74px);--delay:-49s"></span>
-</div>
 <div class="in">
   <img class="hero-logo" src="./logo.png" alt="Chlorology">
   <p class="eyebrow">Energy &amp; Environment · Conrad Challenge</p>
