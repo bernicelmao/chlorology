@@ -35,7 +35,8 @@ p{margin:0 0 14px}
 .eyebrow{color:var(--accent);font-weight:700;text-transform:uppercase;font-size:.8rem;letter-spacing:.12em}
 #home{min-height:100svh;display:grid;place-items:center;position:relative;isolation:isolate;padding-block:75px 32px;text-align:center;background:linear-gradient(135deg,var(--hero1),var(--hero2));border-bottom:1px solid var(--border)}
 #home::before{content:"";position:absolute;inset:0;z-index:-2;background:url("./Chlorella_vulgaris_NIES2170.jpg") center / cover no-repeat;opacity:0.15;pointer-events:none}
-#home .lead{margin-inline:auto}
+#home .lead {
+  max-width: 440px;}
 .hero-logo{display:block;width:min(520px,72vw);height:auto;margin:0 auto 20px}
 .scroll-cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:inline-flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);text-decoration:none;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;animation:scroll-fade 2.8s ease-in-out infinite}
 .scroll-cue:hover{color:var(--accent)}
@@ -267,7 +268,7 @@ footer a:hover{color:var(--accent)}
 <div class="in">
   <img class="hero-logo" src="./logo.png" alt="Chlorology">
   <p class="eyebrow">Energy &amp; Environment · Conrad Challenge</p>
-  <h1>Powered by Algae.</h1>
+  <h1>Pure Air, Powered by Algae.</h1>
   <p class="lead">A solar-assisted <em>Chlorella vulgaris</em> street lamp that scrubs roadside NO₂ at breathing height.</p>
   <a class="scroll-cue" href="#problem" aria-label="Scroll down to The Problem section">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
